@@ -46,6 +46,9 @@ saved it; the wavetables live in a second stream (below).
 | `0x3E08` | oscillator B wavetable name |
 | `0x4008` | noise sample name |
 | `0x4968` | embedded wavetable sizes: oscillator A, oscillator B (2 × uint32 LE, bytes) |
+| `0x4970`, `0x4971` | how Serum plays each embedded table between frames (uint8, 0–4): 0 = steps, 1/4 = crossfade, 2/3 = spectral |
+| `0x53E0` | byte size of the embedded AnaMark tuning file (uint32 LE; absent in 20,704-byte blobs) |
+| `0x5540`, `0x5544` | embedded noise sample: channel count, total byte length (uint32 LE each); the channel word is junk when the length is 0 |
 | `0x4972` | preset name (32) |
 | `0x49A0` | author (48) |
 | `0x49D0` | menu / bank (48) |
@@ -84,9 +87,25 @@ why the stream looked like a constant 16 KB block in the fixture set (every
 `DebugPresets/serum1` file is Init-based). A preset with a 256-frame table on A
 and an 8-frame table on B carries 2,097,152 + 65,536 bytes; the last frame of
 each decodes bit-identically to the frame the converter writes into Vital.
-The reader (`serum1.read_embedded_tables`) only trusts the stream when both
-sizes are whole frames that add up to its exact length, and otherwise falls
-back to looking the table up in the Serum library. Older notes mention an
+After the two tables the stream can continue with an AnaMark tuning file
+(size at `0x53E0`; 20,704-byte blobs have no size field and append it as text,
+last) and an embedded noise sample (planar float32, channel count and total
+byte length at `0x5540`/`0x5544`). These two offsets come from kasperikaivola's
+serum-preset-packager notes (`docs/fxp-format.md`); none of the 341 `.fxp`
+files available here carries either block, so they are covered by synthetic
+tests only. The reader (`serum1.read_embedded_data`) locates every block by
+the size the state records for it and only trusts the stream when the blocks
+account for every byte; anything else is a layout it does not understand, so
+it returns nothing rather than frames read from the wrong offset, and the
+converter falls back to the library.
+
+The byte at `0x4970` (A) / `0x4971` (B) says how Serum plays the table
+between its frames. With 0, Serum steps between the stored frames: the frame
+it plays is `floor(position × frames)`. The converter gives such a table
+Vital's interpolation style "none" and parks the wave-frame knob on that
+frame's keyframe, so the static sound matches. It does this only when every
+frame survives; a thinned table is closer to Serum with Vital crossfading the
+frames it kept. Older notes mention an
 extra uint32 before the length word; presets saved by current builds end with
 the length word alone.
 Serum silently keeps its previous state when the trailer or the final length
@@ -364,6 +383,28 @@ accepts 16/24/32-bit PCM), with a `clm ` chunk declaring the frame size:
 Serum's basic shapes (`Triangle`, `Square`, …) live inside the plugin rather
 than on disk, so the converter synthesises those.
 
+**Factory tables are never stored in a preset.** The second flag of a factory
+WAV's `clm ` chunk marks it as an Xfer factory table, and Serum does not embed
+those (Xfer forum, quoted in 0xdevalias' Serum format notes; Serum's manual
+says the same about editing a factory table). User tables, imported tables and
+factory tables you edited are embedded. So a preset on a factory table holds
+only its path, and no converter can recover the frames from the preset. Without
+the user's own Serum folder, `serum2vital/synthesis.py` fills the slot:
+
+| source | when | what plays |
+|--------|------|------------|
+| recreated | the table is made of textbook shapes (`FACTORY_RECIPES`) | the table rebuilt from formulas |
+| approximated | the name says what it is (`saw`, `square`, `tri`, `sine`, `pwm`, `pulse`, `sub`) | that shape; the file stays on the missing list |
+| placeholder | anything else | a stand-in saw; the file is on the missing list |
+
+`Basic Shapes` (7 frames) is sine, ramp-down saw (+1 → −1), sine-phase
+triangle, square, 25 % pulse, 12.5 % pulse and a half-wave-symmetric saw
+(two ramps, odd harmonics only). Square and pulses are −1 then +1 with a
+two-sample edge of −0.5, 0.25. Checked against the copy embedded in a real
+Serum 2 preset whose first frame had been edited (the edit is why Serum
+embedded it): frames 2–7 match bit for bit, 2048 of 2048 samples each. Frame 1
+is taken to be a sine. No Xfer audio is shipped; the recipes are formulas.
+
 ---
 
 ## Serum 2 — `.SerumPreset`
@@ -376,6 +417,20 @@ uint32   decompressed payload size
 uint32   payload encoding (2 = zstd)
 bytes    zstd frame containing CBOR
 ```
+
+The metadata's `hash` is the MD5 hex digest of the zstd frame, not of the
+CBOR (simisonne/serum-preset-downgrader, wiillownet/serum2-preset-loader).
+It matches on all 534 Serum 2 fixtures and the real presets tried, so
+`serum2.read` checks it and the converter reports a mismatch as a damaged or
+re-saved file. A truncated header or payload raises `SerumReadError`.
+
+The metadata `version` is a schema number that changes between releases:
+7.0 for 2.0.19–2.0.20, 9.0 for 2.0.23–2.0.24, 10.0 for 2.1.4 and 11.0 for 2.1.5
+(simisonne's `KNOWN_VERSIONS`). 2.1 stores some switches as words where 2.0
+stored numbers (`kParamLimitSameNotePolyphony` = `"Sustain"`, `"On"`), so
+`Serum2Patch.plain_params` returns a `Params` map whose numeric reads turn
+booleans, numeric strings and on/off words into numbers and fall back to the
+default for anything else.
 
 The CBOR payload is a flat map of module name to module state: `Env0`–`Env3`,
 `LFO0`–`LFO9`, `Oscillator0`–`Oscillator4`, `VoiceFilter0`/`1`, `Macro0`–`Macro7`,
@@ -429,11 +484,44 @@ no counterpart (`SERUM2_SOURCES` / `SERUM2_UNSUPPORTED_SOURCES` in
 knob (`n = k/14`; 4 bar = 3, 1 bar = 5, 1/2 = 6, 1/16 = 9, 1/32 = 10), checked
 with the `13 rate` fixtures.
 
-Wavetable oscillators reference their table through `relativePathToWT`, e.g.
-`S2 Tables/Digital/FM Piano.wav`, resolved against `Tables/` or
-`Serum 2 Presets/Tables/` under the folder given with `--serum-root`.
+Wavetable oscillators (`Oscillator{n}.WTOsc{n}`) keep `relativePathToWT`,
+e.g. `S2 Tables/Digital/FM Piano.wav`, resolved against `Tables/` or
+`Serum 2 Presets/Tables/` under the folder given with `--serum-root`. A table
+that was imported or edited is also stored inline: `embeddedWTData` (a CBOR
+list of floats, `numFrames` samples, 2048 per frame), `tableDisplayName` and
+`interpolateAfterLoad`, sometimes with no `relativePathToWT` at all. The
+embedded frames win. Other keys: `numChannels`, `sampleRate`, `flex`,
+`storedPhasePos`.
+
+`WTOsc.plainParams.kParamTablePos` is on a 1–256 scale whatever the table's
+frame count: a real 7-frame table sits at 58.04 and a 166-frame one at 112.5,
+and kasperikaivola's Serum 1 → 2 converter writes `1 + 255 × position`. It
+maps to Vital's `wave_frame` as `256 × (pos − 1) / 255`. (The engine used to
+treat it as a 1-based frame index, which pinned short tables to their last
+frame.)
+
+The noise oscillator (`Oscillator3.NoiseOsc3`) keeps
+`relativePathToNoiseSample` for a sample, `embeddedNoiseData` (planar floats,
+`numChannels`, `numFrames`, `sampleRate`) for one stored in the preset, or
+`plainParams.kParamNoiseType` (e.g. `"White"`) with no path for Serum 2's
+generated noise. Precedence in the converter: embedded audio, the user's
+file, the generated type, then a colour named in the sample's file name
+(`BrightWhite.wav`); a sample that is none of these plays Vital's own white
+noise and is reported missing. Init's noise sample is `Organics/AC hum1.wav`
+with the noise oscillator off.
 
 ---
+
+## Sources
+
+Independent of the upstream serum2vital code, the format facts added on
+2026-11-29 were checked against: the bytes of real Serum 1 and Serum 2
+presets; Vital's source (`synth_constants.h`, `synth_parameters.cpp`,
+`wavetable_component.*`, `wave_source.*`, `sample_source.cpp`);
+kasperikaivola/serum-preset-packager (`docs/fxp-format.md`,
+`fxp_to_serumpreset.py`); simisonne/serum-preset-downgrader (MIT);
+wiillownet/serum2-preset-loader (MIT); and 0xdevalias' Serum format notes
+(gists 135a18e9… and 5a06349b…). No code was copied from them.
 
 ## Known unknowns
 
@@ -460,6 +548,9 @@ fixtures that would settle the items marked *fixture*.
 
 | item | status | how to settle |
 |------|--------|---------------|
+| Whether Serum 2 steps between frames when `interpolateAfterLoad` is 0 | converted with Vital crossfading (unchanged behaviour); Serum 1's stepping rule is applied to Serum 1 only | a render of a 7-frame table at a mid position in Serum 2 |
+| `kParamNoiseType` values other than `White` | colours are matched by name (`synthesis.noise_colour`), anything else is generated as white noise and noted | a fixture per noise-type menu entry |
+| Channel layout of stereo `embeddedNoiseData` | read as planar (first half left), as kasperikaivola's converter writes it | a stereo noise preset saved by Serum 2 |
 | Modulation source ids 39–44 (47, 48 also seen) | reported as unknown (about one routing per ten library presets, in factory presets of every 2.0.x version, including Steve Duda's own, so they are current sources that the `12`/`12b` menu capture missed rather than legacy ids). 39 and 41 mostly drive pan, fine tune and cutoff with small amounts; 40 and 42 drive LFO point mod buses and table position | *fixture*: a matrix with every Source menu entry (including any submenus) in order |
 | Aux source ids | confirmed to share the source enum by the library: the aux column holds 1 (mod wheel, 232 uses), 16 (velocity), 18 (aftertouch) and 25–32 (macros) almost exclusively | nothing to settle |
 | Hosting Serum 2 headlessly | solved (2026-09-10): `tools/serum2_host.py` loads Serum2.vst3 through DawDreamer, injects a `.SerumPreset` and renders. The VST3 state is two `XferJson` containers (processor and edit controller), each a JSON header (`hash` = md5 of the zstd payload) over a CBOR map keyed by module; a `.SerumPreset` is the union of both maps. Serum silently keeps its previous state when a container carries keys the other side owns (the naive "paste the whole preset into `<IComponent>`" that looked like a broken `load_state`), so the host splits the preset by each container's own key set. pedalboard still cannot scan the plugin (`unsupported plugin format or scan failure`); FX parameters are still only exposed as "FX Main Param N" proxies, but the FX rack state is readable from the processor document | nothing to settle |
@@ -470,6 +561,16 @@ fixtures that would settle the items marked *fixture*.
 | Modules without a Vital counterpart: `RoutingSlot` (FX buses), `MidiClip`, `Arp`, `ArpClip`, `ClipPlayer`, `VoicePanel`, `PitchQuantizer`, `LFOPointModBus`; the multisample, granular and spectral oscillator engines | dropped, reported | out of scope for a Vital target |
 
 ## Vital — `.vital`
+
+Wavetable keyframe positions and the oscillator `wave_frame` parameter both
+run 0–256 (`kNumOscillatorWaveFrames - 1` in Vital's `synth_constants.h`; the
+engine previously spread keyframes over 0–255). A "Wave Source" component's
+`interpolation` is 0 = time, 1 = frequency (`WaveSource::InterpolationMode`)
+and `interpolation_style` is 0 = none, 1 = linear, 2 = cubic
+(`WavetableComponent::InterpolationStyle`); with "none" Vital plays the
+keyframe at or before the knob. Vital's own default sample is white noise
+(`sample_source.cpp`, uniform in ±0.9).
+
 
 Plain UTF-8 JSON, no compression:
 

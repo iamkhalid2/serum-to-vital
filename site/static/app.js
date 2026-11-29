@@ -16,8 +16,24 @@
     embedded: 'From preset',
     library: 'From your WAV',
     builtin: 'Built-in shape',
-    placeholder: 'Placeholder sine',
+    recreated: 'Rebuilt exactly',
+    approximated: 'Approximated',
+    generated: 'Generated',
+    placeholder: 'Stand-in',
   };
+  const fileName = (ref) => (ref || '').split(/[\\/]/).pop();
+  const frameText = (n) => (n ? ` · ${n} frame${n === 1 ? '' : 's'}` : '');
+  function tableLine(o, source) {
+    if (source === 'placeholder') return `needs ${fileName(o.reference) || 'its wavetable'} · stand-in saw for now`;
+    if (source === 'approximated') return `${o.table || fileName(o.reference)} · shape from its name; add ${fileName(o.reference)} for the real table`;
+    if (source === 'recreated') return `${o.table || 'Factory table'}${frameText(o.frames)} · rebuilt from formulas`;
+    return `${o.table || 'Default'}${frameText(o.frames)}`;
+  }
+  function noiseLine(n, source) {
+    if (source === 'placeholder') return `needs ${fileName(n.reference)} · Vital white noise for now`;
+    if (source === 'generated') return n.reference ? `${n.name} (for ${fileName(n.reference)})` : `${n.name}`;
+    return fileName(n.reference) || n.name || '';
+  }
 
   const root = document.querySelector('[data-converter]');
   if (!root) return;
@@ -235,18 +251,16 @@
         'aria-label': `${o.label} wavetable preview, ${o.frames} frame${o.frames === 1 ? '' : 's'}` }) : null;
       oscs.append(el('div', { class: 'osc' },
         el('div', { class: 'row' }, el('span', { class: 'label' }, o.label), el('span', { class: `badge ${source}` }, label)),
-        on ? el('div', { class: 'table' }, source === 'placeholder'
-          ? `needs ${(o.reference || 'its wavetable').split(/[\\/]/).pop()}`
-          : `${o.table || 'Default'}${o.frames ? ` · ${o.frames} frame${o.frames === 1 ? '' : 's'}` : ''}`) : null,
+        on ? el('div', { class: 'table' }, tableLine(o, source)) : null,
         canvas,
       ));
     });
     if (r.noise && r.noise.on) {
-      const source = r.noise.source === 'library' ? 'library' : 'placeholder';
+      const source = r.noise.source || 'embedded';
       oscs.append(el('div', { class: 'osc' },
         el('div', { class: 'row' }, el('span', { class: 'label' }, 'Noise oscillator'),
-          el('span', { class: `badge ${source}` }, source === 'library' ? SOURCE_LABEL.library : 'Needs its WAV')),
-        el('div', { class: 'table' }, (r.noise.reference || '').split(/[\\/]/).pop()),
+          el('span', { class: `badge ${source}` }, SOURCE_LABEL[source] || source)),
+        el('div', { class: 'table' }, noiseLine(r.noise, source)),
       ));
     }
     card.append(oscs);
@@ -254,9 +268,10 @@
     const missing = r.missing_assets.filter((a) => !job.attached.has(a.file.toLowerCase()));
     if (missing.length) {
       card.append(el('div', { class: 'missing' },
-        el('strong', {}, 'This preset points at files it does not store itself.'),
-        ' Drop them anywhere on this page (from your Serum folder, e.g. ',
-        el('code', {}, 'Documents/Xfer/Serum Presets/Tables'), ') and it reconverts automatically:',
+        el('strong', {}, 'This preset uses Serum factory files, which Serum never stores inside a preset.'),
+        ' The converter fills in what it can; for the exact sound, drop these WAVs anywhere on this page (from ',
+        el('code', {}, 'Documents/Xfer/Serum 2 Presets'), ' or ', el('code', {}, 'Serum Presets'),
+        ', folders Tables and Noises) and it reconverts automatically:',
         el('ul', {}, missing.map((a) => el('li', {}, el('code', {}, a.reference)))),
         el('button', { class: 'btn', type: 'button', onclick: () => els.assetInput.click() }, 'Choose WAV files…'),
       ));

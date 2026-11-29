@@ -27,9 +27,18 @@ from .wavetables import (
     DEFAULT_FRAME_LIMIT,
     SerumWavetable,
     WavetableError,
+    keyframe_plan,
     load_serum_wavetable,
     sample_to_vital,
     wavetable_to_vital,
+)
+from .synthesis import (
+    approximate_table,
+    generate_noise,
+    noise_colour,
+    recreate_factory_table,
+    samples_to_vital,
+    stand_in_table,
 )
 from .writer import write
 
@@ -98,20 +107,40 @@ def _table_name(reference: str) -> str:
     return Path(reference.replace("\\", "/")).stem or "Serum"
 
 
-def _attach_wavetable(conv: Conversion, options: Options, cache: dict, slot: int, reference: str) -> None:
-    """Fill one oscillator slot, best source first.
+def _frames_to_slot(conv: Conversion, options: Options, slot: int, name: str,
+                    frames: list, stepped: bool = False) -> None:
+    table = SerumWavetable(name=name, frames=frames, frame_size=len(frames[0]))
+    # Stepping only reproduces Serum when every frame survives; a thinned
+    # table plays closer to Serum with Vital crossfading the frames it kept.
+    stepped = stepped and len(frames) > 1 and len(frames) <= options.max_frames
+    conv.wavetables[slot] = wavetable_to_vital(table, name=name, max_keyframes=options.max_frames,
+                                               stepped=stepped)
+    if stepped:
+        # Serum plays frame floor(pos * frames); park Vital's knob on that
+        # frame's keyframe so the static sound matches exactly.
+        key = f"osc_{slot + 1}_wave_frame"
+        position = conv.get(key) / 256.0
+        frame = min(len(frames) - 1, int(position * len(frames)))
+        conv.settings[key] = float(dict(keyframe_plan(len(frames), options.max_frames))[frame])
 
-    1. the frames embedded in the preset (what Serum itself plays, including
-       tables edited or imported in Serum's own editor);
-    2. the referenced file in the Serum library;
-    3. one of Serum's built-in shapes, which need no library at all;
-    4. otherwise Vital's placeholder sine, with a note.
+
+def _attach_wavetable(conv: Conversion, options: Options, cache: dict, slot: int, reference: str) -> None:
+    """Fill one oscillator slot, most faithful source first.
+
+    1. embedded  -- the frames stored in the preset (what Serum itself plays,
+                    including tables edited or imported in Serum's editor);
+    2. library   -- the referenced file in the user's Serum folder;
+    3. builtin   -- Serum's internal shapes (sub shapes, the default table);
+    4. recreated -- a factory table rebuilt exactly from formulas;
+    5. approximated -- a basic shape the table's name describes;
+    6. placeholder  -- a stand-in saw, with the file reported as missing.
     """
-    name = _table_name(reference)
+    name = conv.wavetable_names[slot] or _table_name(reference)
+    playing = conv.settings.get(f"osc_{slot + 1}_on", 0.0) > 0.5
     embedded = conv.embedded_wavetables[slot] if slot < len(conv.embedded_wavetables) else None
     if embedded:
-        table = SerumWavetable(name=name, frames=embedded, frame_size=len(embedded[0]))
-        conv.wavetables[slot] = wavetable_to_vital(table, name=name, max_keyframes=options.max_frames)
+        stepped = conv.source_format == "serum1" and conv.wavetable_interp[slot] == 0
+        _frames_to_slot(conv, options, slot, name, embedded, stepped=stepped)
         conv.wavetable_sources[slot] = "embedded"
         return
 
@@ -137,18 +166,93 @@ def _attach_wavetable(conv: Conversion, options: Options, cache: dict, slot: int
         conv.wavetable_sources[slot] = "builtin"
         return
 
+    frames = recreate_factory_table(reference)
+    if frames is not None:
+        _frames_to_slot(conv, options, slot, name, frames)
+        conv.wavetable_sources[slot] = "recreated"
+        return
+
+    approximation = approximate_table(reference)
+    if approximation is not None:
+        frames, shape_name = approximation
+        _frames_to_slot(conv, options, slot, name, frames)
+        conv.wavetable_sources[slot] = "approximated"
+        if playing:
+            conv.missing_assets.append(reference)
+            conv.note(f"approximation: wavetable {reference!r} is a Serum factory table, which presets "
+                      f"never store; oscillator {slot + 1} plays a {shape_name} its name describes. "
+                      "Add the WAV for the real table")
+        return
+
+    conv.wavetables[slot] = wavetable_to_vital(
+        SerumWavetable(name=f"{name} (stand-in)", frames=stand_in_table(), frame_size=2048),
+        name=f"{name} (stand-in)",
+    )
     conv.wavetable_sources[slot] = "placeholder"
     # Serum keeps a table name for switched-off oscillators too; asking for
     # (or warning about) a file nobody hears would only be noise.
-    if conv.settings.get(f"osc_{slot + 1}_on", 0.0) <= 0.5:
+    if not playing:
         return
     conv.missing_assets.append(reference)
     if options.serum_root is None:
-        conv.note(f"wavetable {reference!r} is not embedded in the preset and no Serum "
-                  "folder was given; oscillator uses a placeholder sine wavetable")
+        conv.note(f"wavetable {reference!r} is a Serum factory table, which presets never store, and "
+                  "no Serum folder was given; oscillator uses a stand-in saw until you add the WAV")
     else:
         conv.note(f"wavetable {reference!r} not found under {options.serum_root}; "
-                  "oscillator uses a placeholder sine wavetable")
+                  "oscillator uses a stand-in saw")
+
+
+def _attach_noise(conv: Conversion, options: Options, cache: dict) -> None:
+    """Noise source precedence: embedded audio, the user's sample file, a
+    generated noise of the colour Serum names, then Vital's white noise."""
+    noise_on = conv.settings.get("sample_on", 0.0) > 0.5
+    label = _table_name(conv.sample_ref) if conv.sample_ref else (conv.noise_generator or "Noise")
+    if conv.embedded_noise:
+        conv.sample = samples_to_vital(conv.embedded_noise, label,
+                                       sample_rate=conv.noise_sample_rate or 44100,
+                                       max_seconds=options.max_sample_seconds)
+        conv.sample_source = "embedded"
+        return
+
+    if conv.sample_ref and options.serum_root is not None:
+        path = _find_asset(options.serum_root, NOISE_ROOTS, conv.sample_ref, cache)
+        if path is not None:
+            sample = sample_to_vital(path, name=label, max_seconds=options.max_sample_seconds)
+            if sample is not None:
+                conv.sample = sample
+                conv.sample_source = "library"
+                return
+            conv.note(f"noise sample {conv.sample_ref!r} unreadable")
+
+    generator = None
+    if conv.noise_generator and not conv.sample_ref:
+        generator = noise_colour(conv.noise_generator)
+        if generator is None:
+            generator = "white"
+            if noise_on:
+                conv.note(f"approximation: Serum 2 noise type {conv.noise_generator!r} generated as white noise")
+    elif conv.sample_ref:
+        generator = noise_colour(conv.sample_ref)
+    if generator is not None:
+        title = f"{generator.title()} Noise"
+        conv.sample = samples_to_vital([generate_noise(generator)], title)
+        conv.sample_source = "generated"
+        return
+
+    if not conv.sample_ref:
+        return
+    # Serum keeps the last noise sample name even with the noise osc off; a
+    # missing file only matters (and is only reported) when the noise plays.
+    conv.sample_source = "placeholder"
+    if not noise_on:
+        return
+    conv.missing_assets.append(conv.sample_ref)
+    if options.serum_root is None:
+        conv.note(f"noise sample {conv.sample_ref!r} is a Serum factory sample, which presets never "
+                  "store; the noise oscillator plays Vital's white noise until you add the WAV")
+    else:
+        conv.note(f"noise sample {conv.sample_ref!r} not found under {options.serum_root}; "
+                  "the noise oscillator plays Vital's white noise")
 
 
 def _attach_assets(conv: Conversion, options: Options, cache: dict) -> None:
@@ -157,33 +261,8 @@ def _attach_assets(conv: Conversion, options: Options, cache: dict) -> None:
         for slot, reference in enumerate(conv.wavetable_refs):
             if reference:
                 _attach_wavetable(conv, options, cache, slot, reference)
-
-    if not (options.samples and conv.sample_ref):
-        return
-    # Serum keeps the last noise sample name even with the noise osc off; a
-    # missing file only matters (and is only reported) when the noise plays.
-    noise_on = conv.settings.get("sample_on", 0.0) > 0.5
-    if options.serum_root is None:
-        if noise_on:
-            conv.sample_source = "placeholder"
-            conv.missing_assets.append(conv.sample_ref)
-            conv.note(f"noise sample {conv.sample_ref!r} is not stored in the preset and no "
-                      "Serum folder was given; noise oscillator uses a placeholder")
-        return
-    path = _find_asset(options.serum_root, NOISE_ROOTS, conv.sample_ref, cache)
-    if path is None:
-        if noise_on:
-            conv.sample_source = "placeholder"
-            conv.missing_assets.append(conv.sample_ref)
-            conv.note(f"noise sample {conv.sample_ref!r} not found under {options.serum_root}")
-        return
-    sample = sample_to_vital(path, name=_table_name(conv.sample_ref),
-                             max_seconds=options.max_sample_seconds)
-    if sample is None:
-        conv.note(f"noise sample {conv.sample_ref!r} unreadable")
-    else:
-        conv.sample = sample
-        conv.sample_source = "library"
+    if options.samples:
+        _attach_noise(conv, options, cache)
 
 
 def convert_file(path: Path, options: Options, cache: dict | None = None) -> Conversion:

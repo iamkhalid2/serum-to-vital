@@ -224,7 +224,7 @@
   <h2 id="wavetables">Wavetables come across frame for frame</h2>
   <div class="prose">
     <p>A Serum 1 preset carries a copy of the wavetables its oscillators play, stored inside the <code>.fxp</code> after the parameter data. Most converters ignore that copy and look the table up by name in your Serum folder, so on a computer without Serum, or with a table that was edited, resampled or imported in Serum's wavetable editor, you get a plain sine wave instead.</p>
-    <p>This converter reads the embedded tables directly: every frame of oscillator A and B is copied into the Vital preset bit for bit, up to Vital's 256 frames. <strong>You do not need Serum installed</strong> to convert Serum 1 presets. Serum 2 presets point at tables in Serum's library instead; when one is not a built-in shape, the converter names the file and you can drop the WAV in to complete the conversion. <a href="/serum-wavetables-in-vital">More about Serum wavetables in Vital</a>.</p>
+    <p>This converter reads the embedded tables directly: every frame of oscillator A and B is copied into the Vital preset bit for bit, up to Vital's 256 frames. <strong>You do not need Serum installed</strong> to convert Serum 1 presets. Serum 2 presets store edited and imported tables the same way, and those come across too. Factory tables are never stored in any preset, so the converter rebuilds the simple ones exactly, approximates others by name, and names any file it still needs so you can drop the WAV in. <a href="/serum-wavetables-in-vital">More about Serum wavetables in Vital</a>.</p>
   </div>
 </section>
 
@@ -266,8 +266,8 @@
     <table>
       <thead><tr><th scope="col"></th><th scope="col">Serum 1 (<code>.fxp</code>)</th><th scope="col">Serum 2 (<code>.SerumPreset</code>)</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Wavetables</th><td>Read from the preset itself; no Serum folder needed</td><td>Built-in shapes included; library tables need their WAV dropped in</td></tr>
-        <tr><th scope="row">Noise samples</th><td>Need their WAV (Serum does not store them in the preset)</td><td>Need their WAV</td></tr>
+        <tr><th scope="row">Wavetables</th><td>Read from the preset itself; factory tables rebuilt or approximated</td><td>Embedded tables read from the preset; factory tables rebuilt or approximated</td></tr>
+        <tr><th scope="row">Noise</th><td>Embedded noise copied; white, pink and brown noise generated; other samples need their WAV</td><td>Generated noise types synthesised; embedded noise copied; other samples need their WAV</td></tr>
         <tr><th scope="row">Oscillators</th><td>A, B, sub, noise</td><td>Oscillators 1–3, the sub when oscillator 3 is off, noise</td></tr>
         <tr><th scope="row">Effects</th><td>Full Serum 1 rack in rack order</td><td>Rack modules that Vital has</td></tr>
         <tr><th scope="row">Guide</th><td><a href="/fxp-to-vital">.fxp to .vital</a></td><td><a href="/serum-2-to-vital">Serum 2 to Vital</a></td></tr>

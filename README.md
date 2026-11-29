@@ -13,13 +13,15 @@ report of where each wavetable came from and what Vital could only approximate.
 ## Features
 
 - **Serum 1 (.fxp) and Serum 2 (.SerumPreset) to Vital (.vital)**
-- **Real wavetables, no Serum install needed.** Serum 1 presets carry the
-  wavetables their oscillators play; the converter reads them out of the `.fxp`
-  frame for frame (up to Vital's 256 frames), including tables edited inside
-  Serum. Other converters look tables up by name and fall back to a sine wave.
-- **Missing-file assistant.** When a preset references a file it does not store
-  (noise samples, Serum 2 library tables), the page names it; drop the WAV and
-  the preset reconverts.
+- **Real wavetables, no Serum install needed.** Serum 1 and Serum 2 presets
+  carry the user tables their oscillators play; the converter copies them frame
+  for frame (up to Vital's 256 frames), including tables edited inside Serum.
+- **Factory tables filled in.** Serum never stores factory tables or noise in a
+  preset. Tables made of textbook shapes are rebuilt from formulas (Basic
+  Shapes matches a real copy bit for bit), tables named after a shape are
+  approximated, and coloured or generated noise is synthesised.
+- **Missing-file assistant.** Anything that still cannot be rebuilt is named on
+  the results card; drop the WAV and the preset reconverts.
 - **Batch conversion** of folders, download as a zip laid out as a Vital pack,
   or save straight into a folder (Chrome/Edge).
 - **Wavetable previews** and per-preset fidelity notes.

@@ -72,6 +72,18 @@ OFF_NOISE = 0x4008
 OFF_EMBEDDED_SIZES = 0x4968
 EMBEDDED_FRAME_SIZE = 2048
 EMBEDDED_FRAME_BYTES = EMBEDDED_FRAME_SIZE * 4
+# How Serum interpolates each embedded table after loading it (one byte per
+# oscillator, 0..4): 0 plays the stored frames as steps, the others fill the
+# gaps between them (1/4 crossfade, 2/3 spectral morph).
+OFF_EMBEDDED_INTERP = 0x4970
+# The second stream continues after the two tables with an optional AnaMark
+# tuning file and an optional embedded noise sample (planar float32).  Their
+# sizes live in the state blob; a missing or zero size means "not present".
+OFF_TUNING_SIZE = 0x53E0
+MAX_TUNING_BYTES = 32767
+OFF_NOISE_CHANNELS = 0x5540
+OFF_NOISE_BYTES = 0x5544
+LEGACY_LAYOUT_SIZE = 20704          # Serum builds without tuning/noise size fields
 OFF_PRESET_NAME = 0x4972
 OFF_AUTHOR = 0x49A0
 OFF_MENU = 0x49D0
@@ -298,6 +310,11 @@ class Serum1Patch:
     # Oscillator A and B wavetables as Serum stored them in the preset itself
     # (lists of 2048-sample frames), or None when the file carries none.
     embedded_tables: list = field(default_factory=lambda: [None, None])
+    # Per table: 0 = stepped frames, 1..4 = interpolated (None if not embedded).
+    embedded_interp: list = field(default_factory=lambda: [None, None])
+    # Embedded noise sample as a list of channels (each a list of floats).
+    embedded_noise: list | None = None
+    embedded_tuning: bytes | None = None
 
     def value(self, index: int) -> float:
         return self.params[index]
@@ -315,7 +332,11 @@ def _cstring(blob: bytes, offset: int, length: int) -> str:
     if offset + length > len(blob):
         return ""
     raw = blob[offset : offset + length].split(b"\x00", 1)[0]
-    return raw.decode("utf-8", "replace").strip()
+    try:
+        return raw.decode("utf-8").strip()
+    except UnicodeDecodeError:
+        # Older Windows builds wrote names in the ANSI code page.
+        return raw.decode("cp1252", "replace").strip()
 
 
 def _doubles(blob: bytes, offset: int, count: int) -> list[float] | None:
@@ -546,35 +567,73 @@ def decompress_streams(path: str) -> tuple[bytes, bytes | None]:
     return blob, tables
 
 
-def read_embedded_tables(blob: bytes, stream: bytes | None) -> list:
-    """Split the embedded wavetable stream into oscillator A and B frame lists.
+def _float_frames(stream: bytes, start: int, size: int):
+    if size == 0:
+        return None
+    count = size // 4
+    values = struct.unpack_from("<%df" % count, stream, start)
+    values = [0.0 if v != v or v in (float("inf"), float("-inf")) else v for v in values]
+    return [list(values[i : i + EMBEDDED_FRAME_SIZE]) for i in range(0, count, EMBEDDED_FRAME_SIZE)]
 
-    Returns [frames_a, frames_b]; both are None unless the two sizes stored in
-    the state blob are whole frames that add up to exactly the stream length,
-    so a layout this reader does not understand falls back to the library.
+
+def read_embedded_data(blob: bytes, stream: bytes | None) -> dict:
+    """Parse the second zlib stream: table A, table B, tuning, then noise.
+
+    Each block is located by the size the state blob records for it, and the
+    blocks must account for every byte of the stream; anything else is a
+    layout this reader does not understand, so nothing is returned rather than
+    frames read from the wrong offset.  Returns {"tables": [a, b],
+    "interp": [ia, ib], "tuning": bytes|None, "noise": [channel, ...]|None}.
     """
+    empty = {"tables": [None, None], "interp": [None, None], "tuning": None, "noise": None}
     if not stream or len(blob) < OFF_EMBEDDED_SIZES + 8:
-        return [None, None]
+        return empty
     size_a, size_b = struct.unpack_from("<II", blob, OFF_EMBEDDED_SIZES)
-    if (
-        size_a + size_b != len(stream)
-        or size_a % EMBEDDED_FRAME_BYTES
-        or size_b % EMBEDDED_FRAME_BYTES
-    ):
-        return [None, None]
+    if size_a % EMBEDDED_FRAME_BYTES or size_b % EMBEDDED_FRAME_BYTES or size_a + size_b > len(stream):
+        return empty
 
-    def frames(start: int, size: int):
-        if size == 0:
-            return None
-        count = size // 4
-        values = struct.unpack_from("<%df" % count, stream, start)
-        values = [0.0 if v != v else v for v in values]   # NaN guard
-        return [
-            list(values[i : i + EMBEDDED_FRAME_SIZE])
-            for i in range(0, count, EMBEDDED_FRAME_SIZE)
-        ]
+    tuning = noise = None
+    cursor = size_a + size_b
+    if cursor < len(stream) and len(blob) == LEGACY_LAYOUT_SIZE:
+        # No size field: old builds append the tuning file as text, last.
+        if stream[cursor:].lstrip().startswith(b";"):
+            tuning, cursor = stream[cursor:], len(stream)
+    elif cursor < len(stream):
+        if len(blob) >= OFF_TUNING_SIZE + 4:
+            tuning_size = struct.unpack_from("<I", blob, OFF_TUNING_SIZE)[0]
+            if 0 < tuning_size <= MAX_TUNING_BYTES and cursor + tuning_size <= len(stream):
+                tuning = stream[cursor : cursor + tuning_size]
+                cursor += tuning_size
+        remaining = len(stream) - cursor
+        if remaining and len(blob) >= OFF_NOISE_BYTES + 4:
+            channels, noise_bytes = struct.unpack_from("<II", blob, OFF_NOISE_CHANNELS)
+            if channels in (1, 2) and noise_bytes == remaining and noise_bytes % (4 * channels) == 0:
+                frames = noise_bytes // (4 * channels)
+                noise = []
+                for c in range(channels):
+                    values = struct.unpack_from("<%df" % frames, stream, cursor + c * frames * 4)
+                    noise.append([0.0 if v != v else max(-1.0, min(1.0, v)) for v in values])
+                cursor = len(stream)
+    if cursor != len(stream):
+        return empty
 
-    return [frames(0, size_a), frames(size_a, size_b)]
+    interp = [None, None]
+    if len(blob) > OFF_EMBEDDED_INTERP + 1:
+        for i, size in enumerate((size_a, size_b)):
+            if size:
+                mode = blob[OFF_EMBEDDED_INTERP + i]
+                interp[i] = mode if mode <= 4 else 0
+    return {
+        "tables": [_float_frames(stream, 0, size_a), _float_frames(stream, size_a, size_b)],
+        "interp": interp,
+        "tuning": tuning,
+        "noise": noise,
+    }
+
+
+def read_embedded_tables(blob: bytes, stream: bytes | None) -> list:
+    """[frames_a, frames_b] from the second stream (see read_embedded_data)."""
+    return read_embedded_data(blob, stream)["tables"]
 
 
 def _decompress_chunk(data: bytes) -> bytes:
@@ -601,6 +660,7 @@ def _decompress_chunk(data: bytes) -> bytes:
 def read(path: str) -> Serum1Patch:
     """Parse a Serum 1 ``.fxp`` into a :class:`Serum1Patch`."""
     blob, table_stream = decompress_streams(path)
+    embedded = read_embedded_data(blob, table_stream)
     if len(blob) < OFF_PARAMS_LOW + N_PARAMS_LOW * 4:
         raise SerumReadError("state chunk too small to hold a parameter block")
 
@@ -658,5 +718,8 @@ def read(path: str) -> Serum1Patch:
         settings=_read_settings(blob),
         layout=layout,
         source_path=path,
-        embedded_tables=read_embedded_tables(blob, table_stream),
+        embedded_tables=embedded["tables"],
+        embedded_interp=embedded["interp"],
+        embedded_noise=embedded["noise"],
+        embedded_tuning=embedded["tuning"],
     )

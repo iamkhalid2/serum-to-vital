@@ -22,7 +22,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 VITAL_FRAME_SIZE = 2048
-VITAL_MAX_POSITION = 255
+# Vital keyframe positions and the wave_frame knob both span 0..256
+# (kNumOscillatorWaveFrames - 1 in Vital's synth_constants.h).
+VITAL_MAX_POSITION = 256
 DEFAULT_FRAME_LIMIT = 64
 
 # Serum's own y axis for LFO curves is 0..1 top-to-bottom; the tension value is
@@ -141,27 +143,31 @@ def _encode_frame(frame: list[float]) -> str:
     return base64.b64encode(packed).decode("ascii")
 
 
-def wavetable_to_vital(
-    table: SerumWavetable,
-    name: str | None = None,
-    max_keyframes: int = DEFAULT_FRAME_LIMIT,
-) -> dict:
-    """Build the Vital wavetable object for one oscillator slot."""
-    total = len(table.frames)
+def keyframe_plan(total: int, max_keyframes: int = DEFAULT_FRAME_LIMIT) -> list[tuple[int, int]]:
+    """(source frame index, Vital keyframe position) for each kept frame."""
     if total <= max_keyframes:
         indices = list(range(total))
     else:
         indices = sorted({round(i * (total - 1) / (max_keyframes - 1)) for i in range(max_keyframes)})
+    if len(indices) == 1:
+        return [(indices[0], 0)]
+    return [(index, round(slot * VITAL_MAX_POSITION / (len(indices) - 1))) for slot, index in enumerate(indices)]
 
-    keyframes = []
-    for slot, frame_index in enumerate(indices):
-        if len(indices) == 1:
-            position = 0
-        else:
-            position = round(slot * VITAL_MAX_POSITION / (len(indices) - 1))
-        keyframes.append(
-            {"position": position, "wave_data": _encode_frame(table.frames[frame_index])}
-        )
+
+def wavetable_to_vital(
+    table: SerumWavetable,
+    name: str | None = None,
+    max_keyframes: int = DEFAULT_FRAME_LIMIT,
+    stepped: bool = False,
+) -> dict:
+    """Build the Vital wavetable object for one oscillator slot.
+
+    `stepped` plays the stored frames as steps (Vital's interpolation style
+    "none"), which is how Serum plays a table that is not interpolated."""
+    keyframes = [
+        {"position": position, "wave_data": _encode_frame(table.frames[frame_index])}
+        for frame_index, position in keyframe_plan(len(table.frames), max_keyframes)
+    ]
 
     return {
         "author": "",
@@ -173,7 +179,7 @@ def wavetable_to_vital(
                         # 0 == interpolate in the time domain, matching how Serum
                         # crossfades between adjacent wavetable frames.
                         "interpolation": 0,
-                        "interpolation_style": 1,  # kLinear
+                        "interpolation_style": 0 if stepped else 1,  # kNone / kLinear
                         "keyframes": keyframes,
                         "type": "Wave Source",
                     }

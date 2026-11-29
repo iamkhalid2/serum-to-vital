@@ -156,7 +156,8 @@ code, kbd {
 .osc .table { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
 .osc canvas { display: block; width: 100%; height: 64px; margin-top: 6px; }
 .badge { font-size: .74rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
-.badge.embedded, .badge.library, .badge.builtin { background: var(--ok-soft); color: var(--ok); }
+.badge.embedded, .badge.library, .badge.builtin, .badge.recreated, .badge.generated { background: var(--ok-soft); color: var(--ok); }
+.badge.approximated { background: var(--accent-soft); color: var(--accent); }
 .badge.placeholder { background: var(--warn-soft); color: var(--warn); }
 .badge.off { background: transparent; color: var(--muted); border: 1px solid var(--line); }
 

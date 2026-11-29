@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.1.0 (2026-11-29)
+
+Format research done independently of the upstream code (sources in
+`docs/FORMATS.md`), and the engine fixed wherever it disagreed.
+
+- Serum 2 presets: tables stored in the preset (`embeddedWTData`) are read,
+  generated noise types (`kParamNoiseType`, e.g. White) are synthesised, and
+  embedded noise is copied. Previously these showed as missing.
+- Serum 2 table position is read on its 1–256 scale; it was treated as a frame
+  index, which pinned short tables to their last frame.
+- Serum 1: the second stream is parsed in full (tables, AnaMark tuning,
+  embedded noise) with every byte accounted for; a preset carrying tuning or
+  noise no longer loses its embedded tables. Non-interpolated tables play as
+  steps on the frame Serum plays. Names saved in the Windows code page decode.
+- Factory tables, which Serum never stores in presets: Basic Shapes is rebuilt
+  from formulas (bit-exact on every unedited frame of a real copy), tables named
+  after a shape are approximated, unknown ones get a stand-in saw instead of a
+  sine, and noise named by colour is generated.
+- Vital keyframes span the full 0–256 range.
+- Serum 2 checksum (MD5 of the zstd frame) verified and mismatches reported;
+  truncated files raise a clear error; 2.1's word-valued switches are read.
+- Web app: new source badges (Rebuilt exactly, Approximated, Generated,
+  Stand-in) and accurate copy about what presets store.
+
 ## 1.0.0 (2026-11-29)
 
 First release of serum-to-vital: a web app and API around a modified copy of

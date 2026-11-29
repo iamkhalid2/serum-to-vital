@@ -24,7 +24,11 @@
     <p>On top of that engine, this project adds:</p>
     <ul>
       <li><strong>Embedded wavetables.</strong> The second compressed stream in a Serum 1 <code>.fxp</code>, previously treated as unknown, holds the raw frames of oscillators A and B; the parameter block stores each table's byte size at offsets <code>0x4968</code> and <code>0x496C</code>. Reading it means Serum 1 presets convert with their real wavetables without a Serum installation, and with tables edited inside Serum.</li>
-      <li><strong>Built-in shapes without a library.</strong> Serum's sub-oscillator shapes are generated even when no Serum folder is available.</li>
+      <li><strong>The rest of the second stream.</strong> After the two tables, a Serum 1 preset can carry an AnaMark tuning file and an embedded noise sample. Each block is located by the size the state records for it, and the blocks must account for every byte, so an unfamiliar layout is never misread.</li>
+      <li><strong>Serum 2 embedded tables and noise.</strong> Tables edited or imported in Serum 2 are stored in the preset as frames, and generated noise is stored as a type such as White; both convert without any files. Table position is read on Serum 2's 1–256 scale.</li>
+      <li><strong>Factory tables rebuilt.</strong> Serum never stores factory tables in presets. Tables made of textbook shapes are rebuilt from formulas; Basic Shapes matches a real copy bit for bit on every unedited frame. Tables named after a shape are approximated, and noise samples named by colour are generated.</li>
+      <li><strong>Played the way Serum plays them.</strong> A Serum 1 table that is not interpolated plays as steps in Vital and sits on the same frame Serum plays, and keyframes use Vital's full 0–256 range.</li>
+      <li><strong>Robust reading.</strong> Serum 2 checksums are verified, truncated files fail with a clear message, values that Serum 2.1 stores as words are read correctly, and older Serum 1 builds that saved names in the Windows code page decode properly.</li>
       <li><strong>Accurate reports.</strong> Each oscillator's wavetable source is reported, missing files are listed by name, and noise samples are only flagged when the noise oscillator is actually on.</li>
       <li><strong>A web app</strong> with batch conversion, previews and missing-file upload, so nothing has to be installed.</li>
     </ul>
@@ -38,7 +42,7 @@
     <ul>
       <li>Vital's filters, reverb, compressor and distortion are different algorithms from Serum's; they are matched by their main controls. Heavy-drive and very fast-decay sounds drift most.</li>
       <li>Serum features with no Vital counterpart (Serum 2's granular, spectral and multisample engines, arpeggiator and clips; macros 5–8; LFOs 9–10; a few warp modes such as Flip, Mirror and Remap) are dropped and listed.</li>
-      <li>Noise samples and Serum 2 library wavetables are not stored in presets, so they need their WAV files to come across.</li>
+      <li>Factory wavetables and noise samples that are recordings or complex designs cannot be rebuilt; until their WAV is added they play a stand-in saw or Vital's white noise, and the card names the file.</li>
       <li>The web service accepts about 4.3 MB per upload; the command-line engine has no such limit.</li>
     </ul>
   </div>

@@ -26,8 +26,11 @@ INIT = FIXTURES / "00 init.fxp"
 FRAME = 2048
 
 
-def _param_index(name: str) -> int:
-    return next(i for i, p in enumerate(PARAMS) if p[0] == name)
+def _param_offset(name: str) -> int:
+    index = next(i for i, p in enumerate(PARAMS) if p[0] == name)
+    if index < serum1.N_PARAMS_LOW:
+        return serum1.OFF_PARAMS_LOW + 4 * index
+    return serum1.OFF_PARAMS_HIGH + 4 * (index - serum1.N_PARAMS_LOW)
 
 
 def _frames(count: int, harmonic_offset: int) -> list[list[float]]:
@@ -63,7 +66,7 @@ def build_fxp(
         raw = text.encode("latin-1")
         blob[offset : offset + 512] = raw + b"\0" * (512 - len(raw))
     for pname, value in (params or {}).items():
-        struct.pack_into("<f", blob, serum1.OFF_PARAMS_LOW + 4 * _param_index(pname), value)
+        struct.pack_into("<f", blob, _param_offset(pname), value)
 
     state = zlib.compress(bytes(blob))
     chunk = state + zlib.compress(table_a + table_b) + struct.pack("<I", len(state))
@@ -136,7 +139,7 @@ def test_unreadable_embedded_layout_reports_the_missing_table(tmp_path):
     a, b = _frames(2, 1), _frames(1, 10)
     path = build_fxp(tmp_path, a, b, sizes=(0, 0), params={"Osc A On": 1.0})
     conv = convert_file(path, Options(serum_root=None))
-    assert any("placeholder" in n for n in conv.notes)
+    assert any("stand-in" in n for n in conv.notes)
     assert conv.wavetable_sources[0] == "placeholder"
     assert "\\Digital\\Test Table A.wav" in conv.missing_assets
 

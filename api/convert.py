@@ -44,7 +44,7 @@ from serum2vital.convert import (  # noqa: E402
 )
 from serum2vital.writer import build  # noqa: E402
 
-ENGINE_VERSION = "serum2vital 0.6.1 + serum-to-vital patches (embedded wavetables)"
+ENGINE_VERSION = "serum-to-vital engine 2.0 (embedded, rebuilt and generated assets)"
 MAX_REQUEST_BYTES = 4_400_000          # Vercel rejects bodies over 4.5 MB
 MAX_RESPONSE_BYTES = 4_300_000
 FRAME_STEPS = (256, 128, 64, 32, 16, 8)
@@ -98,7 +98,7 @@ def parse_multipart(content_type: str, body: bytes) -> tuple[dict, list[tuple[st
 
 def _note_kind(text: str) -> str:
     head = text.split(":", 1)[0].strip().lower()
-    return head if head in ("approximation", "conflict", "unsupported", "unknown") else "info"
+    return head if head in ("approximation", "conflict", "unsupported", "unknown", "warning") else "info"
 
 
 def _clean_note(text: str, serum_root: Path | None) -> str:
@@ -145,6 +145,8 @@ def build_report(conv, fmt: str, frames: int, requested: int, serum_root: Path |
             "on": s.get("sample_on", 0.0) > 0.5,
             "reference": conv.sample_ref,
             "source": conv.sample_source,
+            "name": (conv.sample or {}).get("name"),
+            "generator": conv.noise_generator,
         },
         "notes": [
             {"kind": _note_kind(n), "text": _clean_note(n, serum_root)}

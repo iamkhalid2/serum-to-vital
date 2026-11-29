@@ -19,8 +19,10 @@ Fidelity notes are recorded in `Conversion.notes` with a prefix:
 from __future__ import annotations
 
 import math
+import struct
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from . import serum1
 from . import serum_tables as st
@@ -165,6 +167,17 @@ class Conversion:
     # Wavetable frames the preset file carries itself (Serum 1 stores the
     # tables oscillators A and B play); preferred over library lookups.
     embedded_wavetables: list = field(default_factory=lambda: [None, None, None])
+    # How Serum plays each embedded table between its frames: 0 = steps (the
+    # stored frames only), 1..4 = interpolated; None when unknown.
+    wavetable_interp: list = field(default_factory=lambda: [None, None, None])
+    # The table name Serum shows (Serum 2 stores it apart from the file path).
+    wavetable_names: list = field(default_factory=lambda: [None, None, None])
+    # Noise the preset carries itself: planar channels of float samples, or the
+    # name of one of Serum 2's generated noise types (e.g. "White").
+    embedded_noise: list | None = None
+    noise_sample_rate: int | None = None
+    noise_generator: str | None = None
+    source_format: str = ""
     # Filled in when assets are attached: where each oscillator's table came
     # from ("embedded", "library", "builtin", "placeholder"), and the Serum
     # files a fuller conversion would need.
@@ -1123,6 +1136,10 @@ def convert_serum1(patch: serum1.Serum1Patch) -> Conversion:
     conv.sample_ref = patch.noise_sample or None
     embedded = getattr(patch, "embedded_tables", None) or [None, None]
     conv.embedded_wavetables = [embedded[0], embedded[1], None]
+    interp = getattr(patch, "embedded_interp", None) or [None, None]
+    conv.wavetable_interp = [interp[0], interp[1], None]
+    conv.embedded_noise = getattr(patch, "embedded_noise", None)
+    conv.source_format = "serum1"
 
     _modulations_from_serum1(conv, patch)
     return conv
@@ -1311,6 +1328,63 @@ def s2_lfo_shape(module: dict, settings: serum1.LfoSettings) -> serum1.LfoShape:
     return serum1.LfoShape(xs=xs[:count], ys=ys[:count], curves=tension[: max(count - 1, 1)], settings=settings)
 
 
+def _s2_float_list(data) -> list[float] | None:
+    """Serum 2 stores audio as a CBOR list of floats; accept raw float32 bytes
+    (or a CBOR typed-array tag wrapping them) too, since CBOR allows both."""
+    value = getattr(data, "value", data)          # cbor2.CBORTag -> payload
+    if isinstance(value, (bytes, bytearray)):
+        if len(value) % 4:
+            return None
+        value = struct.unpack("<%df" % (len(value) // 4), value)
+    if not isinstance(value, (list, tuple)) or not value:
+        return None
+    try:
+        return [0.0 if v != v or v in (math.inf, -math.inf) else float(v) for v in value]
+    except (TypeError, ValueError):
+        return None
+
+
+def _s2_attach_table_refs(conv: Conversion, wt: dict, slot: int, source_index: int) -> None:
+    """Record the wavetable an oscillator plays: frames the preset embeds (a
+    user or edited table) win over the library path Serum also keeps."""
+    path = wt.get("relativePathToWT") if isinstance(wt.get("relativePathToWT"), str) else ""
+    display = wt.get("tableDisplayName") if isinstance(wt.get("tableDisplayName"), str) else ""
+    samples = _s2_float_list(wt.get("embeddedWTData"))
+    if samples is not None:
+        channels = wt.get("numChannels") if isinstance(wt.get("numChannels"), int) else 1
+        if channels > 1 and len(samples) % channels == 0:
+            samples = samples[: len(samples) // channels]        # planar: keep the first channel
+        if len(samples) % 2048 == 0:
+            conv.embedded_wavetables[slot] = [samples[i : i + 2048] for i in range(0, len(samples), 2048)]
+        else:
+            conv.note(f"oscillator {source_index + 1}: embedded wavetable is not whole 2048-sample frames; ignored")
+    name = display or (Path(path.replace("\\", "/")).stem if path else "")
+    conv.wavetable_names[slot] = name or None
+    reference = path or (f"{display}.wav" if display else "")
+    if reference or conv.embedded_wavetables[slot] is not None:
+        conv.wavetable_refs[slot] = reference or "Embedded table.wav"
+
+
+def _s2_attach_noise_refs(conv: Conversion, noise: dict) -> None:
+    """Noise source precedence: embedded audio, then the library sample, then
+    Serum 2's generated noise type."""
+    path = noise.get("relativePathToNoiseSample")
+    if isinstance(path, str) and path:
+        conv.sample_ref = path
+    samples = _s2_float_list(noise.get("embeddedNoiseData"))
+    if samples is not None:
+        channels = noise.get("numChannels") if isinstance(noise.get("numChannels"), int) else 1
+        if channels in (1, 2) and len(samples) % channels == 0:
+            frames = len(samples) // channels
+            conv.embedded_noise = [samples[c * frames : (c + 1) * frames] for c in range(channels)]
+            rate = noise.get("sampleRate")
+            conv.noise_sample_rate = int(rate) if isinstance(rate, (int, float)) and 8000 <= rate <= 192000 else None
+    params = noise.get("plainParams")
+    kind = params.get("kParamNoiseType") if isinstance(params, dict) else None
+    if isinstance(kind, str) and kind.strip():
+        conv.noise_generator = kind.strip()
+
+
 def convert_serum2(patch) -> Conversion:
     """Build a :class:`Conversion` from a parsed Serum 2 preset.
 
@@ -1326,6 +1400,10 @@ def convert_serum2(patch) -> Conversion:
         comments=(patch.description or "").strip(),
         style=patch.tags[0] if patch.tags else "",
     )
+    conv.source_format = "serum2"
+    if getattr(patch, "checksum_ok", None) is False:
+        conv.note("warning: the preset's checksum does not match its contents; the file may be "
+                  "damaged or was re-saved by another tool")
 
     master = patch.param("Global0", "kParamMasterVolume", _s2_default("Global", "kParamMasterVolume"))
     # Same 1.6 dB synth offset as the Serum 1 path, plus Serum 2 rendering 1.4 dB
@@ -1369,19 +1447,17 @@ def convert_serum2(patch) -> Conversion:
             conv.set(f"osc_{vital_slot}_stack_style", S2_STACKS.get(stack, 0))
 
         wt = patch.module(module).get(f"WTOsc{source_index}", {})
-        if isinstance(wt, dict) and isinstance(wt.get("relativePathToWT"), str):
-            conv.wavetable_refs[vital_slot - 1] = wt["relativePathToWT"]
+        if isinstance(wt, dict):
+            _s2_attach_table_refs(conv, wt, vital_slot - 1, source_index)
         wt_params = wt.get("plainParams") if isinstance(wt, dict) else None
         phase_params = wt_params if isinstance(wt_params, dict) else {}
         conv.set(f"osc_{vital_slot}_random_phase", phase_params.get("kParamRandomPhase", 100.0) / 100.0)
         conv.set(f"osc_{vital_slot}_phase", serum_phase_to_vital(phase_params.get("kParamInitialPhase", 180.0) / 360.0))
         if isinstance(wt_params, dict):
-            # kParamTablePos is a 1-based frame index, so normalise it against
-            # the table's own frame count before scaling to Vital's 0..256.
-            frames = 1
-            if isinstance(wt, dict) and isinstance(wt.get("numFrames"), int):
-                frames = max(1, wt["numFrames"] // 2048)
-            position = (wt_params.get("kParamTablePos", 1.0) - 1.0) / max(frames - 1, 1)
+            # kParamTablePos runs 1..256 whatever the table's frame count (a
+            # 7-frame table can sit at 58), so it maps straight onto Vital's
+            # 0..256 wave frame.
+            position = (wt_params.get("kParamTablePos", 1.0) - 1.0) / 255.0
             conv.set(f"osc_{vital_slot}_wave_frame", 256.0 * max(0.0, min(1.0, position)))
             warp = wt_params.get("kParamWarpMenu")
             amount = wt_params.get("kParamWarp", 0.0) / 100.0
@@ -1425,8 +1501,8 @@ def convert_serum2(patch) -> Conversion:
         conv.set("sample_pan", noise.get("kParamPan", 0.0) / 50.0)
         conv.set("sample_loop", 1.0)
         noise_module = patch.module("Oscillator3").get("NoiseOsc3", {})
-        if isinstance(noise_module, dict) and isinstance(noise_module.get("relativePathToNoiseSample"), str):
-            conv.sample_ref = noise_module["relativePathToNoiseSample"]
+        if isinstance(noise_module, dict):
+            _s2_attach_noise_refs(conv, noise_module)
 
     # Envelopes.
     for source_index in range(4):

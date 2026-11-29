@@ -9,6 +9,9 @@ Container layout (little-endian throughout):
     uint32   payload encoding (2 == zstd)
     bytes    zstd frame wrapping a CBOR document
 
+The metadata's ``hash`` is the MD5 hex digest of that zstd frame (not of the
+CBOR), so a mismatch means the file was damaged or edited by another tool.
+
 The CBOR document is a flat map of module name -> module state, e.g. ``Env0``,
 ``LFO3``, ``Oscillator1``, ``VoiceFilter0``, ``ModSlot17``, ``FXRack0``.  Each
 module carries a ``plainParams`` entry which is either the string ``"default"``
@@ -22,6 +25,7 @@ which is why the Serum 2 path needs no denormalisation table.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import struct
 from dataclasses import dataclass, field
@@ -30,6 +34,40 @@ from typing import Any
 
 MAGIC = b"XferJson\x00"
 ENCODING_ZSTD = 2
+
+
+_TRUE_WORDS = {"on", "true", "yes", "enabled"}
+_FALSE_WORDS = {"off", "false", "no", "disabled", "none"}
+
+
+class Params(dict):
+    """A module's plainParams with numeric reads that survive schema changes.
+
+    Serum 2.1 started storing some switches as words ("On", "Sustain") where
+    2.0 stored numbers.  When the caller's default is a number, `get` returns
+    a number: booleans and numeric strings convert, on/off words become 1/0,
+    and anything else falls back to the default instead of raising later.
+    """
+
+    def get(self, key, default=None):
+        value = super().get(key, default)
+        if isinstance(default, bool) or not isinstance(default, (int, float)):
+            return value
+        if isinstance(value, bool):
+            return float(value)
+        if isinstance(value, (int, float)):
+            return value
+        if isinstance(value, str):
+            word = value.strip().lower()
+            if word in _TRUE_WORDS:
+                return 1.0
+            if word in _FALSE_WORDS:
+                return 0.0
+            try:
+                return float(word)
+            except ValueError:
+                return default
+        return default
 
 
 class SerumReadError(Exception):
@@ -51,6 +89,8 @@ class Serum2Patch:
     state: dict[str, Any] = field(default_factory=dict)
     source_path: str = ""
     version: str = "serum2"
+    # True/False when the header carries a checksum, None when it has none.
+    checksum_ok: bool | None = None
 
     def module(self, name: str) -> dict[str, Any]:
         value = self.state.get(name)
@@ -59,7 +99,7 @@ class Serum2Patch:
     def plain_params(self, module: str) -> dict[str, float]:
         """Non-default parameters of `module`; empty when it is untouched."""
         params = self.module(module).get("plainParams")
-        return params if isinstance(params, dict) else {}
+        return Params(params) if isinstance(params, dict) else Params()
 
     def param(self, module: str, key: str, default: float) -> float:
         """A Serum 2 parameter, falling back to the caller's known default."""
@@ -98,8 +138,12 @@ def read(path: str) -> Serum2Patch:
     if not data.startswith(MAGIC):
         raise NotASerumPreset("missing XferJson header")
 
+    if len(data) < len(MAGIC) + 8:
+        raise SerumReadError("file ends inside the header")
     json_length = struct.unpack_from("<Q", data, len(MAGIC))[0]
     header_end = len(MAGIC) + 8
+    if header_end + json_length + 8 > len(data):
+        raise SerumReadError("file is truncated (header longer than the file)")
     try:
         meta = json.loads(data[header_end : header_end + json_length])
     except ValueError as exc:
@@ -110,8 +154,19 @@ def read(path: str) -> Serum2Patch:
     if encoding != ENCODING_ZSTD:
         raise SerumReadError(f"unsupported payload encoding {encoding}")
 
-    blob = _decompress(data[cursor + 8 :], raw_size)
-    state = cbor2.loads(blob)
+    frame = data[cursor + 8 :]
+    expected_hash = meta.get("hash")
+    checksum_ok = None
+    if isinstance(expected_hash, str) and len(expected_hash) == 32:
+        checksum_ok = hashlib.md5(frame).hexdigest() == expected_hash.lower()
+    try:
+        blob = _decompress(frame, raw_size)
+    except Exception as exc:
+        raise SerumReadError(f"payload does not decompress: {exc}") from exc
+    try:
+        state = cbor2.loads(blob)
+    except Exception as exc:
+        raise SerumReadError(f"payload is not valid CBOR: {exc}") from exc
     if not isinstance(state, dict):
         raise SerumReadError("payload is not a CBOR map")
 
@@ -124,4 +179,5 @@ def read(path: str) -> Serum2Patch:
         meta=meta,
         state=state,
         source_path=path,
+        checksum_ok=checksum_ok,
     )
