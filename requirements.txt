@@ -1,0 +1,4 @@
+# Runtime dependencies of the conversion function (Serum 2 presets are
+# zstandard-compressed CBOR). Serum 1 conversion needs only the standard library.
+zstandard>=0.22
+cbor2>=5.6

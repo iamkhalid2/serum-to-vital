@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Install .vital Presets in Vital (Mac &amp; Windows)</title>
+  <meta name="description" content="Where Vital stores presets and how to add .vital files so they show up in Vital&#x27;s preset browser, on macOS and Windows, including converted Serum packs.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://serum-to-vital.vercel.app/install-vital-presets">
+  <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Serum to Vital Converter">
+  <meta property="og:title" content="How to Install .vital Presets in Vital (Mac &amp; Windows)">
+  <meta property="og:description" content="Where Vital stores presets and how to add .vital files so they show up in Vital&#x27;s preset browser, on macOS and Windows, including converted Serum packs.">
+  <meta property="og:url" content="https://serum-to-vital.vercel.app/install-vital-presets">
+  <meta property="og:image" content="https://serum-to-vital.vercel.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Serum to Vital Converter: convert Serum presets to Vital, wavetables included">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to Install .vital Presets in Vital (Mac &amp; Windows)">
+  <meta name="twitter:description" content="Where Vital stores presets and how to add .vital files so they show up in Vital&#x27;s preset browser, on macOS and Windows, including converted Serum packs.">
+  <meta name="twitter:image" content="https://serum-to-vital.vercel.app/og.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Why don't my .vital presets show up in Vital?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Vital lists presets from the Presets sub-folder of a pack inside its data folder. A .vital file placed directly in the data folder, or in a folder that is not inside it, is not listed. Check the data_directory entry in Vital.config if you changed the location."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do converted presets need their wavetables installed separately?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. The wavetables are stored inside each .vital preset, so a converted preset works on its own on any computer with Vital."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Which version of Vital do converted presets need?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "They are written for Vital 1.5.5, the current release, and load in the free and paid editions alike."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Serum to Vital Converter",
+     "item": "https://serum-to-vital.vercel.app/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "How to install .vital presets in Vital",
+     "item": "https://serum-to-vital.vercel.app/install-vital-presets"
+    }
+   ]
+  }
+ ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="var(--accent)"/><path d="M8 34c4-14 8-14 12 0s8 14 12 0" fill="none" stroke="var(--accent-ink)" stroke-width="4.5" stroke-linecap="round"/><path d="M36 32h10" stroke="var(--accent-ink)" stroke-width="4.5" stroke-linecap="round"/><path d="M42 25l7 7-7 7" fill="none" stroke="var(--accent-ink)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Serum to Vital Converter</span></a>
+      <nav class="nav" aria-label="Main">
+      <a href="/">Converter</a>
+      <a href="/serum-2-to-vital">Serum 2</a>
+      <a href="/fxp-to-vital">.fxp to .vital</a>
+      <a href="/serum-wavetables-in-vital">Wavetables</a>
+      <a href="/install-vital-presets" aria-current="page">Install in Vital</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="https://github.com/iamkhalid2/serum-to-vital" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Serum to Vital Converter</a> › <span>How to install .vital presets in Vital</span></nav>
+    <div class="hero">
+      <h1>How to install .vital presets in Vital</h1>
+      <p class="lede">Vital finds presets in pack folders inside its data folder. Put your converted <code>.vital</code> files in the right place and they appear in Vital's preset browser next to the factory sounds.</p>
+    </div>
+    
+    <section aria-labelledby="where">
+  <h2 id="where">Where Vital keeps presets</h2>
+  <div class="prose">
+    <p>Vital has one data folder. Each pack inside it is a folder with sub-folders such as <code>Presets</code>, <code>Wavetables</code>, <code>LFOs</code> and <code>Samples</code>; the factory content is the <code>Factory</code> pack.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">System</th><th scope="col">Default data folder</th><th scope="col">Put converted presets in</th></tr></thead>
+      <tbody>
+        <tr><td>macOS</td><td><code>~/Music/Vital</code></td><td><code>~/Music/Vital/Serum Converted/Presets</code></td></tr>
+        <tr><td>Windows</td><td><code>Documents\Vital</code></td><td><code>Documents\Vital\Serum Converted\Presets</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose">If you moved Vital's data folder, its location is the <code>data_directory</code> entry in <code>Vital.config</code> (on macOS in <code>~/Library/Application Support/vital</code>).</p>
+</section>
+
+<section aria-labelledby="steps">
+  <h2 id="steps">Step by step</h2>
+  <ol class="steps">
+    <li><strong>Convert</strong><br>Convert your Serum presets on the <a href="/">converter page</a>.</li>
+    <li><strong>Download</strong><br>Use <em>Download all (.zip)</em>. The zip already contains <code>Serum Converted/Presets/</code>. In Chrome or Edge you can instead use <em>Save to folder</em> and pick the <code>Presets</code> folder directly.</li>
+    <li><strong>Copy into Vital's data folder</strong><br>Unzip and move the <code>Serum Converted</code> folder into the data folder from the table above.</li>
+    <li><strong>Open Vital</strong><br>Restart Vital or reopen its preset browser. The presets appear under the <em>Serum Converted</em> pack.</li>
+  </ol>
+</section>
+
+<section aria-labelledby="faq" class="faq">
+  <h2 id="faq">Installing presets: questions</h2>
+  <details class="faq-item"><summary>Why don't my .vital presets show up in Vital?</summary><p>Vital lists presets from the Presets sub-folder of a pack inside its data folder. A .vital file placed directly in the data folder, or in a folder that is not inside it, is not listed. Check the data_directory entry in Vital.config if you changed the location.</p></details>
+  <details class="faq-item"><summary>Do converted presets need their wavetables installed separately?</summary><p>No. The wavetables are stored inside each .vital preset, so a converted preset works on its own on any computer with Vital.</p></details>
+  <details class="faq-item"><summary>Which version of Vital do converted presets need?</summary><p>They are written for Vital 1.5.5, the current release, and load in the free and paid editions alike.</p></details>
+</section>
+
+<section aria-labelledby="more">
+  <h2 id="more">Related guides</h2>
+  <ul class="related">
+    <li><a href="/"><strong>Serum to Vital converter</strong><span>Convert .fxp and .SerumPreset files.</span></a></li>
+    <li><a href="/serum-wavetables-in-vital"><strong>Serum wavetables in Vital</strong><span>How tables carry over.</span></a></li>
+  </ul>
+</section>
+
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <nav aria-label="Footer">
+        <a href="/">Converter</a>
+      <a href="/serum-2-to-vital">Serum 2</a>
+      <a href="/fxp-to-vital">.fxp to .vital</a>
+      <a href="/serum-wavetables-in-vital">Wavetables</a>
+      <a href="/install-vital-presets" aria-current="page">Install in Vital</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="https://github.com/iamkhalid2/serum-to-vital" rel="noopener">GitHub</a>
+      </nav>
+      <p>Free and open source under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a>.
+      The conversion engine is based on <a href="https://github.com/btesser/serum2vital">serum2vital</a> by btesser,
+      with fixes from this project. Serum is a product of Xfer Records and Vital of Vital Audio;
+      this site is not affiliated with, endorsed by or sponsored by either.</p>
+    </div>
+  </footer>
+</body>
+</html>

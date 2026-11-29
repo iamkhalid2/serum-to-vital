@@ -1,0 +1,28 @@
+# converter output and run logs
+out/
+logs/
+*.wav
+*.mid
+
+# python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# editors / tooling state
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# private outreach drafts; only the artwork is tracked
+marketing/*.md
+marketing/*.txt
+
+# local environment
+.venv/
+.vercel/

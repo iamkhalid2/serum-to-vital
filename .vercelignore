@@ -1,0 +1,10 @@
+.venv/
+.github/
+tests/
+DebugPresets/
+docs/
+tools/
+scripts/
+site/
+*.md
+!README.md

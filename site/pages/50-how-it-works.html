@@ -1,0 +1,59 @@
+<!--{
+  "slug": "how-it-works",
+  "order": 50,
+  "nav": "How it works",
+  "title": "How the Serum to Vital Conversion Works – Open Source",
+  "description": "How this open-source Serum to Vital converter reads .fxp and .SerumPreset files, maps them onto Vital, and what happens to your files.",
+  "h1": "How the Serum to Vital conversion works",
+  "lede": "The converter is open source. This page explains what it reads, how it maps Serum onto Vital, how the mapping was checked, and what happens to the files you upload."
+}-->
+<section aria-labelledby="pipeline">
+  <h2 id="pipeline">From Serum preset to .vital file</h2>
+  <ol class="steps">
+    <li><strong>Read</strong><br>The preset is parsed: Serum 1's VST2 <code>.fxp</code> state blob and wavetable stream, or Serum 2's zstandard + CBOR document.</li>
+    <li><strong>Map</strong><br>Each Serum control is translated to Vital's own units: envelope times, LFO rates, unison detune, filter models, warp modes, effects and modulation routings.</li>
+    <li><strong>Attach audio</strong><br>Wavetables come from the preset itself, from WAV files you add, or from Serum's built-in shapes.</li>
+    <li><strong>Write</strong><br>A Vital 1.5.5 preset is assembled, checked against Vital's parameter list, and returned with a report.</li>
+  </ol>
+</section>
+
+<section aria-labelledby="measured">
+  <h2 id="measured">Measured, not guessed</h2>
+  <div class="prose">
+    <p>The conversion engine is based on <a href="https://github.com/btesser/serum2vital">serum2vital</a> by btesser, whose mappings were measured rather than estimated: Serum's menu orders and knob curves were read back from the Serum plugin itself, the file formats were verified against single-change test presets, and levels, envelopes and warp depths were calibrated by rendering the same notes through both synths. Vital's parameter names, ranges and defaults are generated from Vital's own source code.</p>
+    <p>On top of that engine, this project adds:</p>
+    <ul>
+      <li><strong>Embedded wavetables.</strong> The second compressed stream in a Serum 1 <code>.fxp</code>, previously treated as unknown, holds the raw frames of oscillators A and B; the parameter block stores each table's byte size at offsets <code>0x4968</code> and <code>0x496C</code>. Reading it means Serum 1 presets convert with their real wavetables without a Serum installation, and with tables edited inside Serum.</li>
+      <li><strong>Built-in shapes without a library.</strong> Serum's sub-oscillator shapes are generated even when no Serum folder is available.</li>
+      <li><strong>Accurate reports.</strong> Each oscillator's wavetable source is reported, missing files are listed by name, and noise samples are only flagged when the noise oscillator is actually on.</li>
+      <li><strong>A web app</strong> with batch conversion, previews and missing-file upload, so nothing has to be installed.</li>
+    </ul>
+    <p>All of it is covered by automated tests, including synthetic presets that check every embedded frame arrives unchanged.</p>
+  </div>
+</section>
+
+<section aria-labelledby="limits">
+  <h2 id="limits">Known limits</h2>
+  <div class="prose">
+    <ul>
+      <li>Vital's filters, reverb, compressor and distortion are different algorithms from Serum's; they are matched by their main controls. Heavy-drive and very fast-decay sounds drift most.</li>
+      <li>Serum features with no Vital counterpart (Serum 2's granular, spectral and multisample engines, arpeggiator and clips; macros 5–8; LFOs 9–10; a few warp modes such as Flip, Mirror and Remap) are dropped and listed.</li>
+      <li>Noise samples and Serum 2 library wavetables are not stored in presets, so they need their WAV files to come across.</li>
+      <li>The web service accepts about 4.3 MB per upload; the command-line engine has no such limit.</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="privacy">
+  <h2 id="privacy">What happens to your files</h2>
+  <div class="prose">
+    <p>Each preset (and any WAV files you add for it) is sent over HTTPS to a serverless conversion function. The function writes it to a temporary folder, converts it, sends the .vital file back and deletes the folder when the request ends. File contents are not stored, logged or shared, there are no accounts, and the page sets no tracking cookies. Converted presets stay in your browser tab until you download them.</p>
+  </div>
+</section>
+
+<section aria-labelledby="source">
+  <h2 id="source">Source code and licence</h2>
+  <div class="prose">
+    <p>The full source (Python conversion function, static frontend and tests) is on <a href="https://github.com/iamkhalid2/serum-to-vital">GitHub</a> under the GPL-3.0-or-later licence, the same licence as the serum2vital engine and the Vital parameter table it builds on. Bug reports with the preset name are welcome there.</p>
+  </div>
+</section>

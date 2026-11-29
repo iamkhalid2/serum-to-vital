@@ -1,0 +1,51 @@
+<!--{
+  "slug": "fxp-to-vital",
+  "order": 20,
+  "nav": ".fxp to .vital",
+  "converter": true,
+  "title": "FXP to Vital – Convert Serum .fxp Presets to .vital Free",
+  "description": "Convert Serum .fxp presets to Vital .vital files online. Uses the wavetables stored in the .fxp, so no Serum install is needed. Free and open source.",
+  "h1": "Convert Serum .fxp presets to Vital",
+  "lede": "Serum 1 saves presets as VST2 <code>.fxp</code> files. Drop them here to get <code>.vital</code> presets, with the wavetables taken from inside the file itself, so the result matches what Serum plays even on a computer without Serum."
+}-->
+<section aria-labelledby="inside">
+  <h2 id="inside">What a Serum .fxp file holds</h2>
+  <div class="prose">
+    <p>A Serum <code>.fxp</code> is a standard VST2 preset wrapper (<code>CcnK</code> header, <code>XfsX</code> plugin id) around Serum's own state. That state is two compressed streams back to back:</p>
+    <ol>
+      <li><strong>The parameter block</strong>: about 300 knob values, the modulation matrix, LFO shapes, effect order, oscillator and noise file names, macro names, and switches that are not automatable parameters (mono/legato, portamento mode, unison range, oversampling and more).</li>
+      <li><strong>The wavetables oscillators A and B play</strong>, as raw 2048-sample frames. Two size fields in the parameter block say how many frames belong to each oscillator. A preset saved at Init holds one frame per oscillator; a preset with two full tables holds up to 512 frames, which is why some <code>.fxp</code> files are a few megabytes.</li>
+    </ol>
+    <p>The converter reads both. Because the wavetables come from the preset rather than from a file looked up by name, they are exactly what Serum plays, including tables that were edited, imported from audio or processed in Serum's wavetable editor and never saved to disk.</p>
+  </div>
+</section>
+
+<section aria-labelledby="noise">
+  <h2 id="noise">The one thing an .fxp does not store: noise samples</h2>
+  <div class="prose">
+    <p>Serum keeps only the <em>name</em> of the noise oscillator's sample. If a preset has its noise oscillator switched on, the results card names the sample (for example <code>Organics/AC hum1.wav</code>); drop that WAV from your Serum <code>Noises</code> folder onto the page and the preset reconverts with it. Presets with the noise oscillator off are not affected, even though Serum keeps a sample name in them.</p>
+  </div>
+</section>
+
+<section aria-labelledby="batch">
+  <h2 id="batch">Converting a folder of .fxp presets</h2>
+  <div class="prose">
+    <p>Drop a whole pack folder on the page; sub-folders are included and macOS <code>._</code> resource-fork files are skipped. When every preset is done, use <strong>Download all</strong> for a zip laid out as a Vital pack (<code>Serum Converted/Presets/…</code>), or <strong>Save to folder</strong> in Chrome or Edge to write the files straight into your Vital folder.</p>
+  </div>
+</section>
+
+<section aria-labelledby="faq" class="faq">
+  <h2 id="faq">.fxp conversion questions</h2>
+  <details class="faq-item"><summary>Can Vital open .fxp files directly?</summary><p>No. Vital loads its own .vital presets, and an .fxp holds Serum's private state, so it has to be converted. Vital can import Serum's .wav wavetables on their own, but not whole Serum presets.</p></details>
+  <details class="faq-item"><summary>Why do other converters give me a sine wave instead of the Serum wavetable?</summary><p>They look the wavetable up by name in a Serum folder. When the folder is missing, or the table was changed inside Serum, the lookup fails and a placeholder is used. This converter reads the frames the .fxp itself stores, so the wavetable is always the one Serum plays.</p></details>
+  <details class="faq-item"><summary>Do presets from old Serum versions work?</summary><p>Yes. Presets from older Serum 1 builds are shorter and lack some later parameters; the converter recognises this and uses Serum's defaults for the missing values, as Serum does.</p></details>
+</section>
+
+<section aria-labelledby="more">
+  <h2 id="more">Related guides</h2>
+  <ul class="related">
+    <li><a href="/serum-2-to-vital"><strong>Serum 2 to Vital</strong><span>.SerumPreset files and FX racks.</span></a></li>
+    <li><a href="/serum-wavetables-in-vital"><strong>Serum wavetables in Vital</strong><span>Frames, keyframes and importing .wav tables.</span></a></li>
+    <li><a href="/how-it-works"><strong>How it works</strong><span>The mapping, calibration and source code.</span></a></li>
+  </ul>
+</section>

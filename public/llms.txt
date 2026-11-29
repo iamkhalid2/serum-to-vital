@@ -1,0 +1,14 @@
+# Serum to Vital Converter
+
+> Free, open-source web app that converts Xfer Serum 1 (.fxp) and Serum 2 (.SerumPreset) synthesizer presets into Vital (.vital) presets: wavetables, envelopes, LFOs, filters, effects and modulation matrix included. Serum 1 presets convert with their own embedded wavetables, so Serum does not need to be installed.
+
+## Pages
+- [Serum to Vital Converter](https://serum-to-vital.vercel.app/): Convert Serum presets (.fxp and Serum 2 .SerumPreset) to Vital .vital files free in your browser, with wavetables, envelopes, LFOs, FX and mod matrix.
+- [Serum 2 to Vital converter](https://serum-to-vital.vercel.app/serum-2-to-vital): Convert Serum 2 .SerumPreset files to Vital .vital presets online, free: oscillators, wavetables, envelopes, LFOs, mod matrix and FX racks.
+- [Convert Serum .fxp presets to Vital](https://serum-to-vital.vercel.app/fxp-to-vital): Convert Serum .fxp presets to Vital .vital files online. Uses the wavetables stored in the .fxp, so no Serum install is needed. Free and open source.
+- [Serum wavetables in Vital](https://serum-to-vital.vercel.app/serum-wavetables-in-vital): How Serum wavetables work in Vital: frame size, frame count, importing Serum .wav tables, and converting presets so every wavetable frame comes across intact.
+- [How to install .vital presets in Vital](https://serum-to-vital.vercel.app/install-vital-presets): Where Vital stores presets and how to add .vital files so they show up in Vital's preset browser, on macOS and Windows, including converted Serum packs.
+- [How the Serum to Vital conversion works](https://serum-to-vital.vercel.app/how-it-works): How this open-source Serum to Vital converter reads .fxp and .SerumPreset files, maps them onto Vital, and what happens to your files.
+
+## Source
+- [GitHub repository](https://github.com/iamkhalid2/serum-to-vital): GPL-3.0, Python backend + static frontend
