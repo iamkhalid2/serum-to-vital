@@ -25,7 +25,7 @@ def test_site_has_no_uploads():
     assert not (ROOT / "api/convert.py").exists()
     assert "functions" not in json.loads((ROOT / "vercel.json").read_text())
     for page in (ROOT / "public").glob("*.html"):
-        text = page.read_text()
+        text = page.read_text(encoding="utf-8")
         assert "/api/convert" not in text and 'type="file"' not in text
         assert "<script src=" not in text
 
