@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 OUT = ROOT / "public"
 
-SITE_URL = os.environ.get("SITE_URL", "https://serum-to-vital.mkhalid2829.workers.dev").rstrip("/")
+SITE_URL = os.environ.get("SITE_URL", "https://serum-to-vital.pages.dev").rstrip("/")
 SITE_NAME = "Serum to Vital Converter"
 REPO_URL = "https://github.com/iamkhalid2/serum-to-vital"
 GOOGLE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")

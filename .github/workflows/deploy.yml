@@ -37,7 +37,7 @@ jobs:
           node-version: 24
       - name: Deploy
         if: steps.ready.outputs.yes
-        run: npx --yes wrangler@4.177.0 deploy
+        run: npx --yes wrangler@4.177.0 pages deploy --branch main
       - name: Check the live site
         if: steps.ready.outputs.yes
         run: |
@@ -47,6 +47,6 @@ jobs:
           done
           echo "::error::The live site does not match this commit."; exit 1
         env:
-          SITE: https://serum-to-vital.mkhalid2829.workers.dev
+          SITE: https://serum-to-vital.pages.dev
           PROBE: /
           FILE: public/index.html

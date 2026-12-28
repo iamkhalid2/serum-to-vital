@@ -24,7 +24,8 @@ S2 = ROOT / "DebugPresets" / "5.SerumPreset"
 def test_site_has_no_uploads():
     assert not (ROOT / "api/convert.py").exists()
     worker = json.loads((ROOT / "wrangler.json").read_text())
-    assert "main" not in worker and worker["assets"]["directory"] == "./public"
+    assert "main" not in worker and worker["pages_build_output_dir"] == "./public"
+    assert not (ROOT / "functions").exists()
     assert (ROOT / "public" / "_headers").is_file()
     for page in (ROOT / "public").glob("*.html"):
         text = page.read_text(encoding="utf-8")
