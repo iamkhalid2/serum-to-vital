@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://serum-to-vital.vercel.app/sitemap.xml
+Sitemap: https://serum-to-vital.mkhalid2829.workers.dev/sitemap.xml

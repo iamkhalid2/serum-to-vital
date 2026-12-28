@@ -49,5 +49,12 @@
       ]
     }
   ],
-  "installCommand": ""
+  "installCommand": "",
+  "redirects": [
+    {
+      "source": "/:path((?!api/|api$).*)",
+      "destination": "https://serum-to-vital.mkhalid2829.workers.dev/:path",
+      "permanent": false
+    }
+  ]
 }

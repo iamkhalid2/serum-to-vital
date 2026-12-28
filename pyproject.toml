@@ -33,7 +33,7 @@ serum2vital = "serum2vital.convert:main"
 serum-to-vital = "serum2vital.desktop:main"
 
 [project.urls]
-Homepage = "https://serum-to-vital.vercel.app"
+Homepage = "https://serum-to-vital.mkhalid2829.workers.dev"
 Source = "https://github.com/iamkhalid2/serum-to-vital"
 Issues = "https://github.com/iamkhalid2/serum-to-vital/issues"
 "Upstream engine" = "https://github.com/btesser/serum2vital"

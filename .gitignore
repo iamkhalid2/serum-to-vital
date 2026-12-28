@@ -26,3 +26,4 @@ marketing/*.txt
 # local environment
 .venv/
 .vercel/
+.wrangler/

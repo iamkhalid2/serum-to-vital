@@ -22,7 +22,7 @@ See [release notes and checksums](https://github.com/iamkhalid2/serum-to-vital/r
 3. Select a preset and choose **Report** to see approximations. Supply missing files with **Add WAVs** and convert again.
 4. Open a `.vital` file in Vital or extract the pack under your Vital data folder.
 
-The hosted upload API has been retired. [Conversion guides](https://serum-to-vital.vercel.app) remain available.
+The hosted upload API has been retired. [Conversion guides](https://serum-to-vital.mkhalid2829.workers.dev) remain available.
 
 ## Run it locally
 

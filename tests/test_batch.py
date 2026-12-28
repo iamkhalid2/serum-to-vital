@@ -24,6 +24,9 @@ S2 = ROOT / "DebugPresets" / "5.SerumPreset"
 def test_site_has_no_uploads():
     assert not (ROOT / "api/convert.py").exists()
     assert "functions" not in json.loads((ROOT / "vercel.json").read_text())
+    worker = json.loads((ROOT / "wrangler.json").read_text())
+    assert "main" not in worker and worker["assets"]["directory"] == "./public"
+    assert (ROOT / "public" / "_headers").is_file()
     for page in (ROOT / "public").glob("*.html"):
         text = page.read_text(encoding="utf-8")
         assert "/api/convert" not in text and 'type="file"' not in text
