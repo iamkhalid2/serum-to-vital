@@ -4,9 +4,9 @@
   "nav": ".fxp to .vital",
   "converter": true,
   "title": "FXP to Vital – Convert Serum .fxp Presets to .vital Free",
-  "description": "Convert Serum .fxp presets to Vital .vital files online. Uses the wavetables stored in the .fxp, so no Serum install is needed. Free and open source.",
+  "description": "Convert Serum .fxp presets to Vital .vital files offline. Uses the wavetables stored in the .fxp, so no Serum install is needed. Free and open source.",
   "h1": "Convert Serum .fxp presets to Vital",
-  "lede": "Serum 1 saves presets as VST2 <code>.fxp</code> files. Drop them here to get <code>.vital</code> presets, with the wavetables taken from inside the file itself, so the result matches what Serum plays even on a computer without Serum."
+  "lede": "Serum 1 saves presets as VST2 <code>.fxp</code> files. Convert them locally to get <code>.vital</code> presets, with the wavetables taken from inside the file itself, so the result matches what Serum plays even on a computer without Serum."
 }-->
 <section aria-labelledby="inside">
   <h2 id="inside">What a Serum .fxp file holds</h2>
@@ -23,14 +23,14 @@
 <section aria-labelledby="noise">
   <h2 id="noise">The one thing an .fxp does not store: noise samples</h2>
   <div class="prose">
-    <p>Serum keeps only the <em>name</em> of the noise oscillator's sample. If a preset has its noise oscillator switched on, the results card names the sample (for example <code>Organics/AC hum1.wav</code>); drop that WAV from your Serum <code>Noises</code> folder onto the page and the preset reconverts with it. Presets with the noise oscillator off are not affected, even though Serum keeps a sample name in them.</p>
+    <p>Serum keeps only the <em>name</em> of the noise oscillator's sample. If a preset has its noise oscillator switched on, the report names the sample (for example <code>Organics/AC hum1.wav</code>); drop that WAV from your Serum <code>Noises</code> folder to the app and the preset reconverts with it. Presets with the noise oscillator off are not affected, even though Serum keeps a sample name in them.</p>
   </div>
 </section>
 
 <section aria-labelledby="batch">
   <h2 id="batch">Converting a folder of .fxp presets</h2>
   <div class="prose">
-    <p>Drop a whole pack folder on the page; sub-folders are included and macOS <code>._</code> resource-fork files are skipped. When every preset is done, use <strong>Download all</strong> for a zip laid out as a Vital pack (<code>Serum Converted/Presets/…</code>), or <strong>Save to folder</strong> in Chrome or Edge to write the files straight into your Vital folder.</p>
+    <p>Choose a pack folder to process its presets together. Save the output under <code>Serum Converted/Presets/</code> in Vital’s data folder.</p>
   </div>
 </section>
 

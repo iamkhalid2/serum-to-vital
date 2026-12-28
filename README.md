@@ -1,14 +1,20 @@
 # Serum to Vital Converter
 
-**Convert Xfer Serum presets to Vital, free and in your browser:**
-**<https://serum-to-vital.vercel.app>**
+**Convert Serum presets to Vital offline.** The hosted conversion API is retired.
+Your files stay on your computer. [Conversion guides](https://serum-to-vital.vercel.app)
 
-Drop Serum 1 `.fxp` or Serum 2 `.SerumPreset` files (or a whole pack folder)
-and download Vital `.vital` presets with the wavetables, envelopes, LFOs,
-filters, effects and modulation matrix carried over. Every preset comes with a
-report of where each wavetable came from and what Vital could only approximate.
+## Run it locally
 
-![Serum to Vital Converter](site/static/og.png)
+With Python 3.10 or newer, [download the source](https://github.com/iamkhalid2/serum-to-vital/archive/refs/heads/main.zip),
+unzip it and open a terminal in that folder. Use `python` on Windows or `python3` on macOS.
+
+```sh
+python -m pip install -r requirements.txt
+python -m serum2vital "path/to/presets" --out ./out --max-frames 256
+```
+
+For external WAV files, add `--serum-root "path/to/Serum Presets"`. Pass
+`--report report.json` to save a conversion report. Existing files are skipped.
 
 ## Features
 
@@ -20,46 +26,13 @@ report of where each wavetable came from and what Vital could only approximate.
   preset. Tables made of textbook shapes are rebuilt from formulas (Basic
   Shapes matches a real copy bit for bit), tables named after a shape are
   approximated, and coloured or generated noise is synthesised.
-- **Missing-file assistant.** Anything that still cannot be rebuilt is named on
-  the results card; drop the WAV and the preset reconverts.
-- **Batch conversion** of folders, download as a zip laid out as a Vital pack,
-  or save straight into a folder (Chrome/Edge).
-- **Wavetable previews** and per-preset fidelity notes.
-- **Private by design:** uploads are converted in a temporary folder and
-  deleted at the end of the request; nothing is stored or logged.
+- **Batch conversion** of full folders with per-preset notes and missing asset names.
 
-## How it is built
+## Development
 
-| Part | What it is |
-|------|------------|
-| `api/convert.py` | Python serverless function (Vercel). Multipart upload in, gzip of `report JSON \n .vital` out, so presets with full wavetables fit Vercel's 4.5 MB response limit; wavetables are thinned only if a response would still be too large. |
-| `serum2vital/` | The conversion engine (Python, standard library + `zstandard`/`cbor2` for Serum 2). |
-| `site/` | Page sources (`site/pages/*.html`) and static assets; `scripts/build_site.py` renders them into `public/` with per-page metadata, JSON-LD, sitemap, robots.txt and llms.txt. |
-| `public/` | The generated static site that Vercel serves. Commit it after running the build. |
-| `tests/` | Engine tests, embedded-wavetable tests on synthetic presets, and HTTP tests of the API. |
-
-### Run it locally
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt pytest pillow
-.venv/bin/python -m pytest                 # 324 tests
-.venv/bin/python scripts/build_site.py     # renders public/
-.venv/bin/python scripts/dev_server.py     # http://127.0.0.1:8000, same API handler as Vercel
-```
-
-The engine also works from the command line, without the web app:
-
-```bash
-.venv/bin/python -m serum2vital "path/to/presets" --out ./out --max-frames 256
-```
-
-### Deploy
-
-The repository deploys to Vercel as-is (`vercel.json`: no build step, static
-output in `public/`, one Python function). After changing anything in `site/`,
-run `scripts/build_site.py` (set `SITE_URL` if you use your own domain) and
-commit `public/`.
+Run `python -m pytest` after installing `pytest` and `numpy`. Run
+`python scripts/build_site.py` to regenerate `public/` from `site/`.
+The public deployment contains only static guides. Do not deploy a conversion function.
 
 ## Changes from the upstream engine
 
@@ -77,7 +50,7 @@ project adds:
 3. **Accurate reports.** Per-oscillator wavetable sources, a list of missing
    files, no warnings about noise samples or tables of switched-off oscillators,
    and wavetable names without Windows path separators.
-4. **Web app, API and tests** (`api/`, `site/`, `tests/test_api.py`,
+4. **Static guides and tests** (`site/`,
    `tests/test_embedded_wavetables.py`).
 
 See [NOTICE.md](NOTICE.md) for attribution and the list of modified files.

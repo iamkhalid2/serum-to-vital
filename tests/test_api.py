@@ -1,5 +1,4 @@
-"""The /api/convert function, exercised over real HTTP with the handler class
-Vercel runs (served locally by http.server)."""
+"""Regression coverage for the former wire protocol, on loopback only."""
 
 from __future__ import annotations
 
@@ -16,7 +15,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "api"))
+sys.path.insert(0, str(ROOT / "tests" / "legacy"))
 
 import convert as api  # noqa: E402
 from test_embedded_wavetables import FRAME, _frames, _pack, build_fxp  # noqa: E402

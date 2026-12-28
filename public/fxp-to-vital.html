@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FXP to Vital – Convert Serum .fxp Presets to .vital Free</title>
-  <meta name="description" content="Convert Serum .fxp presets to Vital .vital files online. Uses the wavetables stored in the .fxp, so no Serum install is needed. Free and open source.">
+  <meta name="description" content="Convert Serum .fxp presets to Vital .vital files offline. Uses the wavetables stored in the .fxp, so no Serum install is needed. Free and open source.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="https://serum-to-vital.vercel.app/fxp-to-vital">
   <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Serum to Vital Converter">
   <meta property="og:title" content="FXP to Vital – Convert Serum .fxp Presets to .vital Free">
-  <meta property="og:description" content="Convert Serum .fxp presets to Vital .vital files online. Uses the wavetables stored in the .fxp, so no Serum install is needed. Free and open source.">
+  <meta property="og:description" content="Convert Serum .fxp presets to Vital .vital files offline. Uses the wavetables stored in the .fxp, so no Serum install is needed. Free and open source.">
   <meta property="og:url" content="https://serum-to-vital.vercel.app/fxp-to-vital">
   <meta property="og:image" content="https://serum-to-vital.vercel.app/og.png">
   <meta property="og:image:width" content="1200">
@@ -21,27 +21,25 @@
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="FXP to Vital – Convert Serum .fxp Presets to .vital Free">
-  <meta name="twitter:description" content="Convert Serum .fxp presets to Vital .vital files online. Uses the wavetables stored in the .fxp, so no Serum install is needed. Free and open source.">
+  <meta name="twitter:description" content="Convert Serum .fxp presets to Vital .vital files offline. Uses the wavetables stored in the .fxp, so no Serum install is needed. Free and open source.">
   <meta name="twitter:image" content="https://serum-to-vital.vercel.app/og.png">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
   <script type="application/ld+json">
 {
  "@context": "https://schema.org",
  "@graph": [
   {
-   "@type": "WebApplication",
+   "@type": "SoftwareApplication",
    "@id": "https://serum-to-vital.vercel.app/#app",
    "name": "Serum to Vital Converter",
    "url": "https://serum-to-vital.vercel.app/",
    "applicationCategory": "MultimediaApplication",
    "applicationSubCategory": "Synthesizer preset converter",
-   "operatingSystem": "Any (runs in a web browser)",
-   "browserRequirements": "Requires a current version of Chrome, Edge, Firefox or Safari",
+   "operatingSystem": "macOS, Windows, Linux",
    "isAccessibleForFree": true,
    "offers": {
     "@type": "Offer",
@@ -66,8 +64,7 @@
    "name": "serum-to-vital",
    "codeRepository": "https://github.com/iamkhalid2/serum-to-vital",
    "programmingLanguage": [
-    "Python",
-    "JavaScript"
+    "Python"
    ],
    "license": "https://www.gnu.org/licenses/gpl-3.0.html"
   },
@@ -141,35 +138,14 @@
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Serum to Vital Converter</a> › <span>Convert Serum .fxp presets to Vital</span></nav>
     <div class="hero">
       <h1>Convert Serum .fxp presets to Vital</h1>
-      <p class="lede">Serum 1 saves presets as VST2 <code>.fxp</code> files. Drop them here to get <code>.vital</code> presets, with the wavetables taken from inside the file itself, so the result matches what Serum plays even on a computer without Serum.</p>
+      <p class="lede">Serum 1 saves presets as VST2 <code>.fxp</code> files. Convert them locally to get <code>.vital</code> presets, with the wavetables taken from inside the file itself, so the result matches what Serum plays even on a computer without Serum.</p>
     </div>
     
-<section class="converter" data-converter aria-labelledby="converter-title">
-  <h2 id="converter-title" class="skip">Convert Serum presets to Vital</h2>
-  <div class="drop" role="button" tabindex="0" aria-describedby="drop-hint">
-    <input id="preset-input" type="file" multiple accept=".fxp,.SerumPreset,.serumpreset,.wav" aria-label="Choose Serum presets to convert">
-    <strong>Drop Serum presets here</strong>
-    <span class="hint" id="drop-hint">.fxp (Serum 1) or .SerumPreset (Serum 2), single files or a whole pack folder. Or click to choose.</span>
-  </div>
-  <input id="asset-input" type="file" multiple accept=".wav" hidden>
-  <div class="toolbar">
-    <label for="frames">Wavetable detail
-      <select id="frames">
-        <option value="256" selected>Full (every frame, up to 256)</option>
-        <option value="64">Balanced (64 frames)</option>
-        <option value="16">Small files (16 frames)</option>
-      </select>
-    </label>
-    <span class="spacer"></span>
-    <span class="status" data-summary aria-live="polite"></span>
-    <button class="btn" type="button" data-action="clear" hidden>Clear</button>
-    <button class="btn" type="button" data-action="folder" disabled>Save to folder…</button>
-    <button class="btn primary" type="button" data-action="zip" disabled>Download all (.zip)</button>
-  </div>
-  <p class="notice" role="status" hidden></p>
-  <div class="results" aria-live="polite"></div>
-  <p class="privacy">Presets are converted on the server over HTTPS in a temporary folder that is deleted
-  as soon as your .vital file is sent back. Nothing is stored. <a href="/how-it-works#privacy">Details</a></p>
+<section class="converter" aria-labelledby="converter-title">
+  <h2 id="converter-title">Conversion has moved to your computer</h2>
+  <p>Presets and WAV files stay on your device. The upload service is retired.
+  You can run the open-source converter locally now.</p>
+  <a class="btn primary" href="https://github.com/iamkhalid2/serum-to-vital#run-it-locally">Get the local converter →</a>
 </section>
 
     <section aria-labelledby="inside">
@@ -187,14 +163,14 @@
 <section aria-labelledby="noise">
   <h2 id="noise">The one thing an .fxp does not store: noise samples</h2>
   <div class="prose">
-    <p>Serum keeps only the <em>name</em> of the noise oscillator's sample. If a preset has its noise oscillator switched on, the results card names the sample (for example <code>Organics/AC hum1.wav</code>); drop that WAV from your Serum <code>Noises</code> folder onto the page and the preset reconverts with it. Presets with the noise oscillator off are not affected, even though Serum keeps a sample name in them.</p>
+    <p>Serum keeps only the <em>name</em> of the noise oscillator's sample. If a preset has its noise oscillator switched on, the report names the sample (for example <code>Organics/AC hum1.wav</code>); drop that WAV from your Serum <code>Noises</code> folder to the app and the preset reconverts with it. Presets with the noise oscillator off are not affected, even though Serum keeps a sample name in them.</p>
   </div>
 </section>
 
 <section aria-labelledby="batch">
   <h2 id="batch">Converting a folder of .fxp presets</h2>
   <div class="prose">
-    <p>Drop a whole pack folder on the page; sub-folders are included and macOS <code>._</code> resource-fork files are skipped. When every preset is done, use <strong>Download all</strong> for a zip laid out as a Vital pack (<code>Serum Converted/Presets/…</code>), or <strong>Save to folder</strong> in Chrome or Edge to write the files straight into your Vital folder.</p>
+    <p>Choose a pack folder to process its presets together. Save the output under <code>Serum Converted/Presets/</code> in Vital’s data folder.</p>
   </div>
 </section>
 

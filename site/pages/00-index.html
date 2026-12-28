@@ -3,18 +3,18 @@
   "order": 0,
   "nav": "Converter",
   "converter": true,
-  "title": "Serum to Vital Converter – Free Online, Wavetables Included",
-  "og_title": "Serum to Vital Converter – free, online, wavetables included",
-  "description": "Convert Serum presets (.fxp and Serum 2 .SerumPreset) to Vital .vital files free in your browser, with wavetables, envelopes, LFOs, FX and mod matrix.",
+  "title": "Serum to Vital Converter – Free Offline Converter for Mac and Windows",
+  "og_title": "Serum to Vital Converter – free, offline, wavetables included",
+  "description": "Convert Serum presets (.fxp and Serum 2 .SerumPreset) to Vital .vital files locally on Mac and Windows, with wavetables, envelopes, LFOs, FX and mod matrix.",
   "h1": "Serum to Vital Converter",
-  "lede": "Turn Xfer Serum presets into Vital presets in seconds. Drop <code>.fxp</code> or <code>.SerumPreset</code> files, or a whole pack folder, and download <code>.vital</code> presets with the wavetables, envelopes, LFOs, filters, effects and modulation carried over. Free, no sign-up, open source."
+  "lede": "Turn Xfer Serum presets into Vital presets in seconds. Convert <code>.fxp</code> or <code>.SerumPreset</code> files or a whole pack folder into <code>.vital</code> presets with the wavetables, envelopes, LFOs, filters, effects and modulation carried over. Free, no sign-up, open source."
 }-->
 <section aria-labelledby="how">
   <h2 id="how">How to convert Serum presets to Vital</h2>
   <ol class="steps">
-    <li><strong>Drop your Serum presets</strong><br>Serum 1 <code>.fxp</code> or Serum 2 <code>.SerumPreset</code>. Drop a folder to convert a whole pack at once.</li>
-    <li><strong>Check the report</strong><br>Each preset shows where every oscillator's wavetable came from, a preview of the table, and a short list of what Vital could only approximate.</li>
-    <li><strong>Download and load in Vital</strong><br>Download one <code>.vital</code> file, a zip of all of them, or save straight into your Vital folder. <a href="/install-vital-presets">Where Vital keeps presets</a>.</li>
+    <li><strong>Choose your Serum presets</strong><br>Serum 1 <code>.fxp</code> or Serum 2 <code>.SerumPreset</code>. Choose a folder to convert a whole pack at once.</li>
+    <li><strong>Check the report</strong><br>Each preset shows where every oscillator's wavetable came from, and a list of what Vital could only approximate.</li>
+    <li><strong>Save and load in Vital</strong><br>Choose a destination for the converted <code>.vital</code> files. <a href="/install-vital-presets">Where Vital keeps presets</a>.</li>
   </ol>
 </section>
 
@@ -22,7 +22,7 @@
   <h2 id="wavetables">Wavetables come across frame for frame</h2>
   <div class="prose">
     <p>A Serum 1 preset carries a copy of the wavetables its oscillators play, stored inside the <code>.fxp</code> after the parameter data. Most converters ignore that copy and look the table up by name in your Serum folder, so on a computer without Serum, or with a table that was edited, resampled or imported in Serum's wavetable editor, you get a plain sine wave instead.</p>
-    <p>This converter reads the embedded tables directly: every frame of oscillator A and B is copied into the Vital preset bit for bit, up to Vital's 256 frames. <strong>You do not need Serum installed</strong> to convert Serum 1 presets. Serum 2 presets store edited and imported tables the same way, and those come across too. Factory tables are never stored in any preset, so the converter rebuilds the simple ones exactly, approximates others by name, and names any file it still needs so you can drop the WAV in. <a href="/serum-wavetables-in-vital">More about Serum wavetables in Vital</a>.</p>
+    <p>This converter reads the embedded tables directly: every frame of oscillator A and B is copied into the Vital preset bit for bit, up to Vital's 256 frames. <strong>You do not need Serum installed</strong> to convert Serum 1 presets. Serum 2 presets store edited and imported tables the same way, and those come across too. Factory tables are never stored in any preset, so the converter rebuilds the simple ones exactly, approximates others by name, and names any file it still needs so you can drop the WAV into your library. <a href="/serum-wavetables-in-vital">More about Serum wavetables in Vital</a>.</p>
   </div>
 </section>
 
@@ -77,13 +77,13 @@
 <section aria-labelledby="faq" class="faq">
   <h2 id="faq">Frequently asked questions</h2>
   <details class="faq-item"><summary>Is this Serum to Vital converter free?</summary><p>Yes. It is free to use with no sign-up, and the full source code is on GitHub under the GPL-3.0 licence, so you can also run it yourself.</p></details>
-  <details class="faq-item"><summary>Do I need Serum installed to convert presets?</summary><p>No. Serum 1 presets store their own wavetables, and the converter uses them directly. You only need files from your Serum folder when a preset uses a noise sample, or when a Serum 2 preset points at a library wavetable; the converter tells you exactly which WAV files to drop in.</p></details>
+  <details class="faq-item"><summary>Do I need Serum installed to convert presets?</summary><p>No. Serum 1 presets store their own wavetables, and the converter uses them directly. You only need files from your Serum folder when a preset uses a noise sample, or when a Serum 2 preset points at a library wavetable; the converter tells you exactly which WAV files to add.</p></details>
   <details class="faq-item"><summary>Can I convert Serum 2 presets to Vital?</summary><p>Yes. Serum 2 .SerumPreset files convert, including their effect racks where Vital has a matching effect. Serum 2's granular, spectral and multisample oscillators, arpeggiator and clips have no Vital equivalent and are listed in the report.</p></details>
   <details class="faq-item"><summary>Will the Vital preset sound exactly like the Serum one?</summary><p>Close, not identical. Oscillators, wavetables, envelopes, LFOs and modulation map directly, but Vital's filters, reverb and distortion are different algorithms. Each preset comes with notes on what was approximated, so you know where to adjust by ear.</p></details>
-  <details class="faq-item"><summary>Can I convert a whole Serum preset pack at once?</summary><p>Yes. Drop the pack folder (or many files) onto the page. Every preset converts in turn, and you can download them all as one zip or, in Chrome and Edge, save them straight into a folder such as your Vital presets folder.</p></details>
-  <details class="faq-item"><summary>Are my presets uploaded or stored?</summary><p>Each preset is sent over HTTPS to the conversion function, written to a temporary folder, converted, and deleted when the response is sent. The file contents are not stored or logged.</p></details>
+  <details class="faq-item"><summary>Can I convert a whole Serum preset pack at once?</summary><p>Yes. Choose a folder of presets to convert a pack in one batch.</p></details>
+  <details class="faq-item"><summary>Are my presets uploaded or stored?</summary><p>The converter reads files directly on your computer. Presets and any WAV files you add stay local.</p></details>
   <details class="faq-item"><summary>Where do I put the .vital files so Vital finds them?</summary><p>In a Presets folder inside a pack folder in Vital's data folder, for example ~/Music/Vital/Serum Converted/Presets on a Mac or Documents\Vital\Serum Converted\Presets on Windows. The <a href="/install-vital-presets">install guide</a> has the details.</p></details>
-  <details class="faq-item"><summary>Is there a size limit?</summary><p>The web service accepts uploads up to about 4.3 MB per preset including any WAV files you add, which covers Serum presets with full 256-frame wavetables. For very large batches or files, the same engine runs from the command line; see the GitHub repository.</p></details>
+  <details class="faq-item"><summary>Is there a size limit?</summary><p>There is no web upload limit. Vital supports up to 256 wavetable keyframes.</p></details>
   <details class="faq-item"><summary>Can it convert Vital presets back to Serum?</summary><p>No, it converts in one direction only: Serum to Vital.</p></details>
 </section>
 

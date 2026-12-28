@@ -38,33 +38,12 @@ GOOGLE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
 BING_VERIFICATION = os.environ.get("BING_SITE_VERIFICATION", "")
 TODAY = os.environ.get("BUILD_DATE") or dt.date.today().isoformat()
 
-CONVERTER = """
-<section class="converter" data-converter aria-labelledby="converter-title">
-  <h2 id="converter-title" class="skip">Convert Serum presets to Vital</h2>
-  <div class="drop" role="button" tabindex="0" aria-describedby="drop-hint">
-    <input id="preset-input" type="file" multiple accept=".fxp,.SerumPreset,.serumpreset,.wav" aria-label="Choose Serum presets to convert">
-    <strong>Drop Serum presets here</strong>
-    <span class="hint" id="drop-hint">.fxp (Serum 1) or .SerumPreset (Serum 2), single files or a whole pack folder. Or click to choose.</span>
-  </div>
-  <input id="asset-input" type="file" multiple accept=".wav" hidden>
-  <div class="toolbar">
-    <label for="frames">Wavetable detail
-      <select id="frames">
-        <option value="256" selected>Full (every frame, up to 256)</option>
-        <option value="64">Balanced (64 frames)</option>
-        <option value="16">Small files (16 frames)</option>
-      </select>
-    </label>
-    <span class="spacer"></span>
-    <span class="status" data-summary aria-live="polite"></span>
-    <button class="btn" type="button" data-action="clear" hidden>Clear</button>
-    <button class="btn" type="button" data-action="folder" disabled>Save to folder…</button>
-    <button class="btn primary" type="button" data-action="zip" disabled>Download all (.zip)</button>
-  </div>
-  <p class="notice" role="status" hidden></p>
-  <div class="results" aria-live="polite"></div>
-  <p class="privacy">Presets are converted on the server over HTTPS in a temporary folder that is deleted
-  as soon as your .vital file is sent back. Nothing is stored. <a href="/how-it-works#privacy">Details</a></p>
+CONVERTER = f"""
+<section class="converter" aria-labelledby="converter-title">
+  <h2 id="converter-title">Conversion has moved to your computer</h2>
+  <p>Presets and WAV files stay on your device. The upload service is retired.
+  You can run the open-source converter locally now.</p>
+  <a class="btn primary" href="{REPO_URL}#run-it-locally">Get the local converter →</a>
 </section>
 """
 
@@ -114,14 +93,13 @@ def json_ld(page: dict, pages: list[dict]) -> str:
         })
     if page.get("converter"):
         graph.append({
-            "@type": "WebApplication",
+            "@type": "SoftwareApplication",
             "@id": f"{SITE_URL}/#app",
             "name": SITE_NAME,
             "url": f"{SITE_URL}/",
             "applicationCategory": "MultimediaApplication",
             "applicationSubCategory": "Synthesizer preset converter",
-            "operatingSystem": "Any (runs in a web browser)",
-            "browserRequirements": "Requires a current version of Chrome, Edge, Firefox or Safari",
+            "operatingSystem": "macOS, Windows, Linux",
             "isAccessibleForFree": True,
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
             "description": "Converts Xfer Serum 1 (.fxp) and Serum 2 (.SerumPreset) synth presets into "
@@ -141,7 +119,7 @@ def json_ld(page: dict, pages: list[dict]) -> str:
             "@type": "SoftwareSourceCode",
             "name": "serum-to-vital",
             "codeRepository": REPO_URL,
-            "programmingLanguage": ["Python", "JavaScript"],
+            "programmingLanguage": ["Python"],
             "license": "https://www.gnu.org/licenses/gpl-3.0.html",
         })
     faqs = faq_entries(page["body"])
@@ -192,7 +170,6 @@ def render(page: dict, pages: list[dict]) -> str:
     if BING_VERIFICATION:
         verification += f'\n  <meta name="msvalidate.01" content="{esc(BING_VERIFICATION)}">'
     robots = "noindex, follow" if page.get("noindex") else "index, follow, max-image-preview:large, max-snippet:-1"
-    script = '\n  <script src="/app.js" defer></script>' if page.get("converter") else ""
     converter = CONVERTER if page.get("converter") else ""
     canonical_tag = "" if page.get("noindex") else f'\n  <link rel="canonical" href="{canonical}">'
     return f"""<!doctype html>
@@ -223,7 +200,7 @@ def render(page: dict, pages: list[dict]) -> str:
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/styles.css">{script}
+  <link rel="stylesheet" href="/styles.css">
   <script type="application/ld+json">
 {json_ld(page, pages)}
   </script>
@@ -280,7 +257,7 @@ def llms_txt(pages: list[dict]) -> str:
     lines = [
         f"# {SITE_NAME}",
         "",
-        "> Free, open-source web app that converts Xfer Serum 1 (.fxp) and Serum 2 (.SerumPreset) "
+        "> Free, open-source offline app that converts Xfer Serum 1 (.fxp) and Serum 2 (.SerumPreset) "
         "synthesizer presets into Vital (.vital) presets: wavetables, envelopes, LFOs, filters, "
         "effects and modulation matrix included. Serum 1 presets convert with their own embedded "
         "wavetables, so Serum does not need to be installed.",
@@ -290,7 +267,7 @@ def llms_txt(pages: list[dict]) -> str:
     for p in pages:
         if not p.get("noindex"):
             lines.append(f"- [{p['h1']}]({url_for(p)}): {p['description']}")
-    lines += ["", "## Source", f"- [GitHub repository]({REPO_URL}): GPL-3.0, Python backend + static frontend", ""]
+    lines += ["", "## Source", f"- [GitHub repository]({REPO_URL}): GPL-3.0, local Python converter", ""]
     return "\n".join(lines)
 
 

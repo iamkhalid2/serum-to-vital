@@ -3,8 +3,8 @@
   "order": 10,
   "nav": "Serum 2",
   "converter": true,
-  "title": "Serum 2 to Vital Converter – .SerumPreset to .vital Online",
-  "description": "Convert Serum 2 .SerumPreset files to Vital .vital presets online, free: oscillators, wavetables, envelopes, LFOs, mod matrix and FX racks.",
+  "title": "Serum 2 to Vital Converter – .SerumPreset to .vital Offline",
+  "description": "Convert Serum 2 .SerumPreset files to Vital .vital presets offline, free: oscillators, wavetables, envelopes, LFOs, mod matrix and FX racks.",
   "h1": "Serum 2 to Vital converter",
   "lede": "Convert Serum 2 <code>.SerumPreset</code> files into Vital presets. Oscillators, envelopes, LFOs, the modulation matrix and the effect racks are mapped onto Vital, and every preset comes with a list of what Vital could not reproduce."
 }-->
@@ -12,7 +12,7 @@
   <h2 id="format">What is inside a .SerumPreset file</h2>
   <div class="prose">
     <p>Serum 2 saves presets in a new container: a small JSON header followed by a zstandard-compressed CBOR document, keyed by module (each oscillator, envelope, LFO, filter, effect rack and the modulation matrix has its own entry). The converter unpacks that document and maps each module onto its Vital counterpart. It does not need Serum 2 installed or running.</p>
-    <p>A Serum 2 preset stores the frames of any wavetable you imported or edited, and the converter copies those exactly. Factory tables are different: Serum marks them as factory content and never saves them into a preset, so the oscillator keeps only a path such as <code>S2 Tables/Analog/…wav</code>. For those the converter rebuilds tables made of textbook shapes (such as Basic Shapes) sample for sample, approximates a table whose name names a shape, and otherwise uses a stand-in saw and names the file, so you can drop that WAV from your Serum 2 folder onto the page to reconvert with the real table.</p>
+    <p>A Serum 2 preset stores the frames of any wavetable you imported or edited, and the converter copies those exactly. Factory tables are different: Serum marks them as factory content and never saves them into a preset, so the oscillator keeps only a path such as <code>S2 Tables/Analog/…wav</code>. For those the converter rebuilds tables made of textbook shapes (such as Basic Shapes) sample for sample, approximates a table whose name names a shape, and otherwise uses a stand-in saw and names the file, so you can drop that WAV from your Serum 2 folder to the app to reconvert with the real table.</p>
     <p>Serum 2's generated noise types (White and the other colours) are synthesised, and noise audio stored inside the preset is copied. The converter also checks the checksum Serum writes into every preset header and tells you when a file looks damaged, and it reads presets from every Serum 2 release so far, including the 2.1 builds that store some switches as words rather than numbers.</p>
   </div>
 </section>
@@ -40,7 +40,7 @@
   <h2 id="tips">Getting the closest result</h2>
   <div class="prose">
     <ul>
-      <li><strong>Add the missing wavetables.</strong> Serum 2's tables live in its preset folder under <code>Tables</code>. Drop the files the card asks for; the preset reconverts by itself.</li>
+      <li><strong>Add the missing wavetables.</strong> Serum 2's tables live in its preset folder under <code>Tables</code>. Add the missing WAV files and convert again.</li>
       <li><strong>Keep full wavetable detail</strong> unless file size matters. Vital interpolates between keyframes, so a thinned table can morph differently from Serum.</li>
       <li><strong>Read the notes.</strong> Anything marked <em>approximation</em> or <em>conflict</em> is where to start adjusting by ear: usually filter drive, reverb size and distortion.</li>
     </ul>
@@ -49,7 +49,7 @@
 
 <section aria-labelledby="faq" class="faq">
   <h2 id="faq">Serum 2 conversion questions</h2>
-  <details class="faq-item"><summary>Why does an oscillator say “Stand-in” or “Approximated”?</summary><p>Serum never stores its factory wavetables inside a preset, only their file names. The converter rebuilds the ones made of simple shapes exactly and approximates those whose name says what they are; anything else plays a stand-in saw. The results card lists the WAV it needs, and dropping it on the page reconverts the preset with the real table.</p></details>
+  <details class="faq-item"><summary>Why does an oscillator say “Stand-in” or “Approximated”?</summary><p>Serum never stores its factory wavetables inside a preset, only their file names. The converter rebuilds the ones made of simple shapes exactly and approximates those whose name says what they are; anything else plays a stand-in saw. The report lists the WAV it needs, and adding it to the library lets you reconvert the preset with the real table.</p></details>
   <details class="faq-item"><summary>Do Serum 2 effect racks convert?</summary><p>Yes, module by module where Vital has the effect: reverb, delay, chorus, flanger, phaser, distortion, compressor, EQ and filter. Vital has one effect chain, so buses, splitters and convolution are reported rather than converted.</p></details>
   <details class="faq-item"><summary>Can Serum 1 presets inside Serum 2 be converted?</summary><p>Yes. Serum 2 can load Serum 1 .fxp files, and the converter reads those directly as well, embedded wavetables included.</p></details>
 </section>

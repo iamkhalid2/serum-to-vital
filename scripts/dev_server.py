@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Local stand-in for Vercel: serves public/ with clean URLs and routes
-/api/convert to the same handler class the Vercel function uses.
+"""Preview the static site on loopback with clean URLs.
 
     python scripts/build_site.py && python scripts/dev_server.py [port]
 """
@@ -12,11 +11,6 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "api"))
-sys.path.insert(0, str(ROOT))
-
-import convert as api  # noqa: E402
-
 PUBLIC = ROOT / "public"
 
 
@@ -24,12 +18,7 @@ class DevHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(PUBLIC), **kwargs)
 
-    def _is_api(self) -> bool:
-        return self.path.split("?")[0].rstrip("/") == "/api/convert"
-
     def do_GET(self):
-        if self._is_api():
-            return api.handler.do_GET(self)
         path = self.path.split("?")[0]
         if path != "/" and "." not in path.rsplit("/", 1)[-1]:
             if (PUBLIC / (path.lstrip("/") + ".html")).is_file():
@@ -43,15 +32,6 @@ class DevHandler(SimpleHTTPRequestHandler):
                 self.wfile.write(body)
                 return
         return super().do_GET()
-
-    def do_POST(self):
-        if self._is_api():
-            return api.handler.do_POST(self)
-        self.send_error(405)
-
-    # handler methods reach for these helpers on `self`
-    _send = api.handler._send
-    _error = api.handler._error
 
 
 def main() -> None:
