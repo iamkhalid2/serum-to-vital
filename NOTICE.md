@@ -33,3 +33,11 @@ for the validation tools' third-party notices.
 
 The upstream `marketing/` artwork, changelog and contributing guide are not
 included.
+
+## Modifications (2026-12-28, 2.0.0)
+
+The upload service was removed. The standalone Qt interface, file queue and pack writer
+live in `serum2vital/{desktop,controls,art,batch}.py`. `convert.py` now accepts
+explicitly selected local WAVs. `desktop/` builds and checks the executable.
+The static website links to GitHub Releases. See the Licenses folder in each
+archive for the bundled runtime and library notices.

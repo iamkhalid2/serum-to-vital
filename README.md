@@ -1,12 +1,39 @@
-# Serum to Vital Converter
+# Serum to Vital
 
-**Convert Serum presets to Vital offline.** The hosted conversion API is retired.
-Your files stay on your computer. [Conversion guides](https://serum-to-vital.vercel.app)
+Convert Serum 1 `.fxp` and Serum 2 `.SerumPreset` presets into `.vital` files on your computer.
+Drop in a folder, keep embedded wavetables and export a ZIP pack or separate presets.
+The app runs offline. You don't need Python or Serum to use the packaged downloads.
+
+## Download
+
+[Mac · Apple silicon](https://github.com/iamkhalid2/serum-to-vital/releases/latest/download/Serum-to-Vital-macOS-Apple-Silicon.zip) &nbsp; · &nbsp;
+[Mac · Intel](https://github.com/iamkhalid2/serum-to-vital/releases/latest/download/Serum-to-Vital-macOS-Intel.zip) &nbsp; · &nbsp;
+[Windows · x64](https://github.com/iamkhalid2/serum-to-vital/releases/latest/download/Serum-to-Vital-Windows-x64.zip)
+
+On **macOS 13 or newer**, extract the ZIP and move the app into Applications.
+On **Windows**, extract the ZIP and keep the executable and its `_internal` folder together.
+These independent builds lack publisher verification. macOS and Windows may show warnings.
+See [release notes and checksums](https://github.com/iamkhalid2/serum-to-vital/releases/latest).
+
+![Serum to Vital desktop app](site/static/desktop.png)
+
+1. Drop presets or a folder onto the window. WAV files in a pack are matched by filename.
+2. Choose your destination and click **Convert** or **Export ZIP**. Existing files are kept.
+3. Select a preset and choose **Report** to see approximations. Supply missing files with **Add WAVs** and convert again.
+4. Open a `.vital` file in Vital or extract the pack under your Vital data folder.
+
+The hosted upload API has been retired. [Conversion guides](https://serum-to-vital.vercel.app) remain available.
 
 ## Run it locally
 
-With Python 3.10 or newer, [download the source](https://github.com/iamkhalid2/serum-to-vital/archive/refs/heads/main.zip),
-unzip it and open a terminal in that folder. Use `python` on Windows or `python3` on macOS.
+To run from source, use Python 3.13 and a virtual environment. Install the desktop dependencies and launch the app.
+
+```sh
+python -m pip install ".[desktop]"
+python -m serum2vital.desktop
+```
+
+For the command line, only the engine dependencies are needed.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -32,7 +59,14 @@ For external WAV files, add `--serum-root "path/to/Serum Presets"`. Pass
 
 Run `python -m pytest` after installing `pytest` and `numpy`. Run
 `python scripts/build_site.py` to regenerate `public/` from `site/`.
-The public deployment contains only static guides. Do not deploy a conversion function.
+The public deployment contains static pages only. Downloads go directly to GitHub.
+
+To package a native app, use Python 3.13 on the target platform, install
+`desktop/requirements.txt` and run `python desktop/package.py`. The build checks
+the packaged executable with both preset formats and compares individual and ZIP
+outputs against the engine. The **Desktop builds** workflow runs this on macOS
+for both chip families and on Windows x64. Source archives are attached to each
+release by GitHub.
 
 ## Changes from the upstream engine
 

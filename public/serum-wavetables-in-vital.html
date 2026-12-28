@@ -7,8 +7,8 @@
   <meta name="description" content="How Serum wavetables work in Vital: frame size, frame count, importing Serum .wav tables, and converting presets so every wavetable frame comes across intact.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="https://serum-to-vital.vercel.app/serum-wavetables-in-vital">
-  <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0e0f14" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0f14" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Serum to Vital Converter">
   <meta property="og:title" content="Serum Wavetables in Vital – Use and Convert Serum Tables">
@@ -23,11 +23,11 @@
   <meta name="twitter:title" content="Serum Wavetables in Vital – Use and Convert Serum Tables">
   <meta name="twitter:description" content="How Serum wavetables work in Vital: frame size, frame count, importing Serum .wav tables, and converting presets so every wavetable frame comes across intact.">
   <meta name="twitter:image" content="https://serum-to-vital.vercel.app/og.png">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=2">
   <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -39,7 +39,9 @@
    "url": "https://serum-to-vital.vercel.app/",
    "applicationCategory": "MultimediaApplication",
    "applicationSubCategory": "Synthesizer preset converter",
-   "operatingSystem": "macOS, Windows, Linux",
+   "operatingSystem": "macOS, Windows",
+   "softwareVersion": "2.0.0",
+   "downloadUrl": "https://github.com/iamkhalid2/serum-to-vital/releases/latest",
    "isAccessibleForFree": true,
    "offers": {
     "@type": "Offer",
@@ -122,7 +124,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="var(--accent)"/><path d="M8 34c4-14 8-14 12 0s8 14 12 0" fill="none" stroke="var(--accent-ink)" stroke-width="4.5" stroke-linecap="round"/><path d="M36 32h10" stroke="var(--accent-ink)" stroke-width="4.5" stroke-linecap="round"/><path d="M42 25l7 7-7 7" fill="none" stroke="var(--accent-ink)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Serum to Vital Converter</span></a>
+      <a class="brand" href="/"><img src="/favicon.svg" width="31" height="31" alt=""><span>Serum to Vital</span></a>
       <nav class="nav" aria-label="Main">
       <a href="/">Converter</a>
       <a href="/serum-2-to-vital">Serum 2</a>
@@ -141,11 +143,21 @@
       <p class="lede">Serum and Vital both build sounds from wavetables of 2048-sample frames, so Serum's tables carry over to Vital without resampling. Here is how to use them, and how preset conversion keeps them intact.</p>
     </div>
     
-<section class="converter" aria-labelledby="converter-title">
-  <h2 id="converter-title">Conversion has moved to your computer</h2>
-  <p>Presets and WAV files stay on your device. The upload service is retired.
-  You can run the open-source converter locally now.</p>
-  <a class="btn primary" href="https://github.com/iamkhalid2/serum-to-vital#run-it-locally">Get the local converter →</a>
+<section class="converter" aria-labelledby="converter-title" id="download">
+  <div class="download-info">
+    <div class="version">DESKTOP &nbsp; / &nbsp; V2.0.0</div>
+    <h2 id="converter-title">Download the app</h2>
+    <p>Free and open source. The app works offline and keeps your presets on your computer.</p>
+    <div class="platforms">
+      <a href="https://github.com/iamkhalid2/serum-to-vital/releases/latest/download/Serum-to-Vital-macOS-Apple-Silicon.zip"><strong>Mac</strong> Apple silicon <span aria-hidden="true">↓</span></a>
+      <a href="https://github.com/iamkhalid2/serum-to-vital/releases/latest/download/Serum-to-Vital-macOS-Intel.zip"><strong>Mac</strong> Intel <span aria-hidden="true">↓</span></a>
+      <a href="https://github.com/iamkhalid2/serum-to-vital/releases/latest/download/Serum-to-Vital-Windows-x64.zip"><strong>Windows</strong> x64 <span aria-hidden="true">↓</span></a>
+    </div>
+    <p class="release"><a href="https://github.com/iamkhalid2/serum-to-vital/releases/latest">Install notes and checksums</a> · Publisher unverified</p>
+  </div>
+  <a class="preview" href="/desktop.png" aria-label="View the app at full size">
+    <img src="/desktop.png" width="1024" height="674" alt="Serum to Vital desktop app with a preset drop area, file and ZIP export options, and wavetable settings.">
+  </a>
 </section>
 
     <section aria-labelledby="same">
@@ -179,7 +191,7 @@
       </tbody>
     </table>
   </div>
-  <p class="prose">Each card also draws a preview of the converted table, a few frames from start to end, so you can see at a glance that the wavetable came across.</p>
+  <p class="prose">Select a converted preset to preview the first frame of its first active wavetable. Open Report for each oscillator’s source and frame count.</p>
 </section>
 
 <section aria-labelledby="faq" class="faq">

@@ -8,8 +8,9 @@ commercial presets to public issues.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt pytest pillow
+.venv/bin/pip install -r desktop/requirements.txt pytest numpy
 .venv/bin/python -m pytest
+.venv/bin/python -m serum2vital.desktop
 .venv/bin/python scripts/build_site.py && .venv/bin/python scripts/dev_server.py
 ```
 

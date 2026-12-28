@@ -3,8 +3,8 @@
  "short_name": "Serum\u2192Vital",
  "start_url": "/",
  "display": "standalone",
- "background_color": "#111113",
- "theme_color": "#5b3df5",
+ "background_color": "#0e0f14",
+ "theme_color": "#b6a2ff",
  "icons": [
   {
    "src": "/icon-192.png",

@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Serum to Vital Converter – Free Offline Converter for Mac and Windows</title>
+  <title>Serum to Vital Converter for Mac and Windows</title>
   <meta name="description" content="Convert Serum presets (.fxp and Serum 2 .SerumPreset) to Vital .vital files locally on Mac and Windows, with wavetables, envelopes, LFOs, FX and mod matrix.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="https://serum-to-vital.vercel.app/">
-  <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0e0f14" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0f14" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Serum to Vital Converter">
   <meta property="og:title" content="Serum to Vital Converter – free, offline, wavetables included">
@@ -23,11 +23,11 @@
   <meta name="twitter:title" content="Serum to Vital Converter – free, offline, wavetables included">
   <meta name="twitter:description" content="Convert Serum presets (.fxp and Serum 2 .SerumPreset) to Vital .vital files locally on Mac and Windows, with wavetables, envelopes, LFOs, FX and mod matrix.">
   <meta name="twitter:image" content="https://serum-to-vital.vercel.app/og.png">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=2">
   <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -47,7 +47,9 @@
    "url": "https://serum-to-vital.vercel.app/",
    "applicationCategory": "MultimediaApplication",
    "applicationSubCategory": "Synthesizer preset converter",
-   "operatingSystem": "macOS, Windows, Linux",
+   "operatingSystem": "macOS, Windows",
+   "softwareVersion": "2.0.0",
+   "downloadUrl": "https://github.com/iamkhalid2/serum-to-vital/releases/latest",
    "isAccessibleForFree": true,
    "offers": {
     "@type": "Offer",
@@ -161,7 +163,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="var(--accent)"/><path d="M8 34c4-14 8-14 12 0s8 14 12 0" fill="none" stroke="var(--accent-ink)" stroke-width="4.5" stroke-linecap="round"/><path d="M36 32h10" stroke="var(--accent-ink)" stroke-width="4.5" stroke-linecap="round"/><path d="M42 25l7 7-7 7" fill="none" stroke="var(--accent-ink)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Serum to Vital Converter</span></a>
+      <a class="brand" href="/"><img src="/favicon.svg" width="31" height="31" alt=""><span>Serum to Vital</span></a>
       <nav class="nav" aria-label="Main">
       <a href="/" aria-current="page">Converter</a>
       <a href="/serum-2-to-vital">Serum 2</a>
@@ -177,22 +179,32 @@
     
     <div class="hero">
       <h1>Serum to Vital Converter</h1>
-      <p class="lede">Turn Xfer Serum presets into Vital presets in seconds. Convert <code>.fxp</code> or <code>.SerumPreset</code> files or a whole pack folder into <code>.vital</code> presets with the wavetables, envelopes, LFOs, filters, effects and modulation carried over. Free, no sign-up, open source.</p>
+      <p class="lede">Convert a single preset or an entire pack from Serum 1 and 2 to Vital. Keep embedded wavetables, envelopes, LFOs and modulation, and see which sounds need a closer listen.</p>
     </div>
     
-<section class="converter" aria-labelledby="converter-title">
-  <h2 id="converter-title">Conversion has moved to your computer</h2>
-  <p>Presets and WAV files stay on your device. The upload service is retired.
-  You can run the open-source converter locally now.</p>
-  <a class="btn primary" href="https://github.com/iamkhalid2/serum-to-vital#run-it-locally">Get the local converter →</a>
+<section class="converter" aria-labelledby="converter-title" id="download">
+  <div class="download-info">
+    <div class="version">DESKTOP &nbsp; / &nbsp; V2.0.0</div>
+    <h2 id="converter-title">Download the app</h2>
+    <p>Free and open source. The app works offline and keeps your presets on your computer.</p>
+    <div class="platforms">
+      <a href="https://github.com/iamkhalid2/serum-to-vital/releases/latest/download/Serum-to-Vital-macOS-Apple-Silicon.zip"><strong>Mac</strong> Apple silicon <span aria-hidden="true">↓</span></a>
+      <a href="https://github.com/iamkhalid2/serum-to-vital/releases/latest/download/Serum-to-Vital-macOS-Intel.zip"><strong>Mac</strong> Intel <span aria-hidden="true">↓</span></a>
+      <a href="https://github.com/iamkhalid2/serum-to-vital/releases/latest/download/Serum-to-Vital-Windows-x64.zip"><strong>Windows</strong> x64 <span aria-hidden="true">↓</span></a>
+    </div>
+    <p class="release"><a href="https://github.com/iamkhalid2/serum-to-vital/releases/latest">Install notes and checksums</a> · Publisher unverified</p>
+  </div>
+  <a class="preview" href="/desktop.png" aria-label="View the app at full size">
+    <img src="/desktop.png" width="1024" height="674" alt="Serum to Vital desktop app with a preset drop area, file and ZIP export options, and wavetable settings.">
+  </a>
 </section>
 
     <section aria-labelledby="how">
   <h2 id="how">How to convert Serum presets to Vital</h2>
   <ol class="steps">
-    <li><strong>Choose your Serum presets</strong><br>Serum 1 <code>.fxp</code> or Serum 2 <code>.SerumPreset</code>. Choose a folder to convert a whole pack at once.</li>
-    <li><strong>Check the report</strong><br>Each preset shows where every oscillator's wavetable came from, and a list of what Vital could only approximate.</li>
-    <li><strong>Save and load in Vital</strong><br>Choose a destination for the converted <code>.vital</code> files. <a href="/install-vital-presets">Where Vital keeps presets</a>.</li>
+    <li><strong>Add your presets</strong><br>Open the desktop app. Drop in Serum 1 <code>.fxp</code> or Serum 2 <code>.SerumPreset</code> files, or a folder.</li>
+    <li><strong>Choose an export</strong><br>Save individual <code>.vital</code> files or a ZIP pack. Leave wavetable detail at 256 to keep every supported frame.</li>
+    <li><strong>Check the result</strong><br>Select a preset and open <strong>Report</strong> to see approximations and missing WAVs. <a href="/install-vital-presets">Install your pack in Vital</a>.</li>
   </ol>
 </section>
 

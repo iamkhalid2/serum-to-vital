@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0 (2026-12-28)
+
+- Native offline converter for macOS (Apple silicon and Intel) and Windows x64.
+- Drag files or folders into a queue, add missing WAVs and inspect per-preset reports.
+- Export individual Vital files or a ZIP pack. Existing files are preserved.
+- Removed the hosted upload endpoint and its response-size limits. Downloads are hosted on GitHub.
+
 ## 1.1.0 (2026-11-29)
 
 Format research done independently of the upstream code (sources in

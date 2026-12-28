@@ -38,16 +38,27 @@ GOOGLE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
 BING_VERIFICATION = os.environ.get("BING_SITE_VERIFICATION", "")
 TODAY = os.environ.get("BUILD_DATE") or dt.date.today().isoformat()
 
+RELEASE = REPO_URL + "/releases/latest"
 CONVERTER = f"""
-<section class="converter" aria-labelledby="converter-title">
-  <h2 id="converter-title">Conversion has moved to your computer</h2>
-  <p>Presets and WAV files stay on your device. The upload service is retired.
-  You can run the open-source converter locally now.</p>
-  <a class="btn primary" href="{REPO_URL}#run-it-locally">Get the local converter →</a>
+<section class="converter" aria-labelledby="converter-title" id="download">
+  <div class="download-info">
+    <div class="version">DESKTOP &nbsp; / &nbsp; V2.0.0</div>
+    <h2 id="converter-title">Download the app</h2>
+    <p>Free and open source. The app works offline and keeps your presets on your computer.</p>
+    <div class="platforms">
+      <a href="{RELEASE}/download/Serum-to-Vital-macOS-Apple-Silicon.zip"><strong>Mac</strong> Apple silicon <span aria-hidden="true">↓</span></a>
+      <a href="{RELEASE}/download/Serum-to-Vital-macOS-Intel.zip"><strong>Mac</strong> Intel <span aria-hidden="true">↓</span></a>
+      <a href="{RELEASE}/download/Serum-to-Vital-Windows-x64.zip"><strong>Windows</strong> x64 <span aria-hidden="true">↓</span></a>
+    </div>
+    <p class="release"><a href="{RELEASE}">Install notes and checksums</a> · Publisher unverified</p>
+  </div>
+  <a class="preview" href="/desktop.png" aria-label="View the app at full size">
+    <img src="/desktop.png" width="1024" height="674" alt="Serum to Vital desktop app with a preset drop area, file and ZIP export options, and wavetable settings.">
+  </a>
 </section>
 """
 
-LOGO = """<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="var(--accent)"/><path d="M8 34c4-14 8-14 12 0s8 14 12 0" fill="none" stroke="var(--accent-ink)" stroke-width="4.5" stroke-linecap="round"/><path d="M36 32h10" stroke="var(--accent-ink)" stroke-width="4.5" stroke-linecap="round"/><path d="M42 25l7 7-7 7" fill="none" stroke="var(--accent-ink)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
+LOGO = '<img src="/favicon.svg" width="31" height="31" alt="">'
 
 
 def load_pages() -> list[dict]:
@@ -99,7 +110,9 @@ def json_ld(page: dict, pages: list[dict]) -> str:
             "url": f"{SITE_URL}/",
             "applicationCategory": "MultimediaApplication",
             "applicationSubCategory": "Synthesizer preset converter",
-            "operatingSystem": "macOS, Windows, Linux",
+            "operatingSystem": "macOS, Windows",
+            "softwareVersion": "2.0.0",
+            "downloadUrl": RELEASE,
             "isAccessibleForFree": True,
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
             "description": "Converts Xfer Serum 1 (.fxp) and Serum 2 (.SerumPreset) synth presets into "
@@ -180,8 +193,8 @@ def render(page: dict, pages: list[dict]) -> str:
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(page["description"])}">
   <meta name="robots" content="{robots}">{canonical_tag}{verification}
-  <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0e0f14" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0f14" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{SITE_NAME}">
   <meta property="og:title" content="{esc(page.get("og_title", title))}">
@@ -196,11 +209,11 @@ def render(page: dict, pages: list[dict]) -> str:
   <meta name="twitter:title" content="{esc(page.get("og_title", title))}">
   <meta name="twitter:description" content="{esc(page["description"])}">
   <meta name="twitter:image" content="{og_image}">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=2">
   <script type="application/ld+json">
 {json_ld(page, pages)}
   </script>
@@ -209,7 +222,7 @@ def render(page: dict, pages: list[dict]) -> str:
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="/">{LOGO}<span>{SITE_NAME}</span></a>
+      <a class="brand" href="/">{LOGO}<span>Serum to Vital</span></a>
       <nav class="nav" aria-label="Main">
       {nav(pages, page)}
       </nav>
@@ -288,7 +301,7 @@ def main() -> None:
     (OUT / "llms.txt").write_text(llms_txt(pages), encoding="utf-8")
     manifest = {
         "name": SITE_NAME, "short_name": "Serum→Vital", "start_url": "/", "display": "standalone",
-        "background_color": "#111113", "theme_color": "#5b3df5",
+        "background_color": "#0e0f14", "theme_color": "#b6a2ff",
         "icons": [
             {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
             {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
