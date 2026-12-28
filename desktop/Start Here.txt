@@ -1,0 +1,16 @@
+Serum to Vital 2.0.0
+
+Extract the entire ZIP. On Mac, drag Serum to Vital.app to Applications.
+On Windows, keep the extracted folder together and open Serum to Vital.exe.
+This independent build has no verified publisher signature. Use the release
+checksums to verify your download. Source and build instructions are at
+https://github.com/iamkhalid2/serum-to-vital/tree/v2.0.0
+
+1. Drop .fxp or .SerumPreset files, or a folder, into the window.
+2. Choose a destination and export separate .vital files or a ZIP pack.
+3. Open a preset in Vital. To install a pack, extract Serum Converted
+   into the data folder that Vital uses for your other packs.
+
+Select a preset and open Report to see what changed. If a WAV is missing,
+add it and convert again. Existing files get a numbered sibling.
+All conversion runs locally, without an account or internet connection.

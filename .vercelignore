@@ -8,3 +8,8 @@ scripts/
 site/
 *.md
 !README.md
+
+desktop/
+serum2vital/
+requirements.txt
+pyproject.toml

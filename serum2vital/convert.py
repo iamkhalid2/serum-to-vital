@@ -53,6 +53,8 @@ class Options:
     max_sample_seconds: float = 4.0
     wavetables: bool = True
     samples: bool = True
+    # Optional, explicit local assets indexed by case-insensitive basename.
+    wav_files: dict[str, Path] = field(default_factory=dict)
 
 
 @dataclass
@@ -102,6 +104,17 @@ def _find_asset(root: Path, subdirs: tuple[str, ...], reference: str, cache: dic
     return None
 
 
+def _resolve_wav(options: Options, subdirs: tuple[str, ...], reference: str, cache: dict) -> Path | None:
+    # Preset metadata is untrusted. Only match a name the user selected,
+    # never interpret the preset's string as a path on the desktop.
+    name = reference.replace("\\", "/").rsplit("/", 1)[-1].casefold()
+    if name in options.wav_files:
+        return options.wav_files[name]
+    if options.serum_root is not None:
+        return _find_asset(options.serum_root, subdirs, reference, cache)
+    return None
+
+
 def _table_name(reference: str) -> str:
     """'\\Digital\\ICanHasKick.wav' -> 'ICanHasKick' (Serum writes Windows paths)."""
     return Path(reference.replace("\\", "/")).stem or "Serum"
@@ -144,8 +157,8 @@ def _attach_wavetable(conv: Conversion, options: Options, cache: dict, slot: int
         conv.wavetable_sources[slot] = "embedded"
         return
 
-    if options.serum_root is not None:
-        path = _find_asset(options.serum_root, TABLE_ROOTS, reference, cache)
+    if options.serum_root is not None or options.wav_files:
+        path = _resolve_wav(options, TABLE_ROOTS, reference, cache)
         if path is not None:
             try:
                 table = load_serum_wavetable(path)
@@ -214,8 +227,8 @@ def _attach_noise(conv: Conversion, options: Options, cache: dict) -> None:
         conv.sample_source = "embedded"
         return
 
-    if conv.sample_ref and options.serum_root is not None:
-        path = _find_asset(options.serum_root, NOISE_ROOTS, conv.sample_ref, cache)
+    if conv.sample_ref and (options.serum_root is not None or options.wav_files):
+        path = _resolve_wav(options, NOISE_ROOTS, conv.sample_ref, cache)
         if path is not None:
             sample = sample_to_vital(path, name=label, max_seconds=options.max_sample_seconds)
             if sample is not None:
