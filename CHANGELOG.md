@@ -43,5 +43,5 @@ the serum2vital engine (upstream commit `b67d9d3`).
   conversion needs; no warnings for switched-off oscillators or noise.
 - Web app: batch drag-and-drop, wavetable previews, missing-file upload with
   automatic reconversion, zip download and save-to-folder.
-- Vercel deployment: static site plus one Python function; gzip framing keeps
+- Hosting: static site plus one Python function; gzip framing keeps
   full-resolution presets under the 4.5 MB response limit.

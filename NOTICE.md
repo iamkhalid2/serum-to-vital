@@ -29,7 +29,7 @@ for the validation tools' third-party notices.
 | `docs/FORMATS.md` | Documents the embedded streams, Serum 2 storage keys, checksum, schema versions, factory-table rule and Vital keyframe semantics, with sources. |
 | `pyproject.toml` | Project name, version, URLs and dependencies for this project. |
 | `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md` | Replaced with this project's own. |
-| New | `api/`, `site/`, `public/`, `scripts/`, `tests/test_api.py`, `tests/test_embedded_wavetables.py`, `vercel.json`, `requirements.txt`, `.github/workflows/ci.yml`. |
+| New | `api/`, `site/`, `public/`, `scripts/`, `tests/test_api.py`, `tests/test_embedded_wavetables.py`, `wrangler.json`, `requirements.txt`, `.github/workflows/ci.yml`. |
 
 The upstream `marketing/` artwork, changelog and contributing guide are not
 included.
