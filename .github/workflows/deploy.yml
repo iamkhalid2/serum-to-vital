@@ -1,0 +1,52 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  cloudflare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - name: Check for the Cloudflare secrets
+        id: ready
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Not deployed. CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set in this repository."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.yes
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.yes
+        with:
+          node-version: 24
+      - name: Deploy
+        if: steps.ready.outputs.yes
+        run: npx --yes wrangler@4.177.0 deploy
+      - name: Check the live site
+        if: steps.ready.outputs.yes
+        run: |
+          for try in $(seq 1 12); do
+            if curl -fsS "$SITE$PROBE" -o live && cmp -s live "$FILE"; then echo "Live files match this commit."; exit 0; fi
+            sleep 10
+          done
+          echo "::error::The live site does not match this commit."; exit 1
+        env:
+          SITE: https://serum-to-vital.mkhalid2829.workers.dev
+          PROBE: /
+          FILE: public/index.html
